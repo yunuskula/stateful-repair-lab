@@ -43,4 +43,4 @@ See [reproduction and failure handling](docs/REPRODUCE.md) for clean-clone comma
 | `experiment/` | Proposed session assignments and fixed operator prompt |
 | `evidence/` | Sanitized grade records and reproducible summaries |
 
-Original work is MIT-licensed. The vendored parser retains its own license. [Sources and notices](THIRD_PARTY.md) · [Portfolio context](docs/PORTFOLIO.md)
+Original work is MIT-licensed. The vendored parser retains its own license. [Local release record](docs/RELEASE.md) · [Sources and notices](THIRD_PARTY.md) · [Portfolio context](docs/PORTFOLIO.md)

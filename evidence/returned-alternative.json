@@ -1,0 +1,120 @@
+{
+  "backend": "docker",
+  "cases": [
+    {
+      "name": "public-smoke",
+      "pass": true,
+      "suite": "smoke"
+    },
+    {
+      "name": "basic-round-trip",
+      "pass": true,
+      "suite": "p2p"
+    },
+    {
+      "name": "syntax-and-range",
+      "pass": true,
+      "suite": "p2p"
+    },
+    {
+      "name": "unsaved-session",
+      "pass": true,
+      "suite": "p2p"
+    },
+    {
+      "name": "revision-ceiling",
+      "pass": true,
+      "suite": "challenge"
+    },
+    {
+      "name": "partial-batches",
+      "pass": true,
+      "suite": "challenge"
+    },
+    {
+      "name": "group-boundary",
+      "pass": true,
+      "suite": "challenge"
+    },
+    {
+      "name": "stale-revision-replay",
+      "pass": true,
+      "suite": "challenge"
+    },
+    {
+      "name": "snapshot-round-trip",
+      "pass": true,
+      "suite": "challenge"
+    },
+    {
+      "name": "redo-history-suppression",
+      "pass": true,
+      "suite": "challenge"
+    },
+    {
+      "name": "rejected-fork",
+      "pass": true,
+      "suite": "challenge"
+    },
+    {
+      "name": "size-and-unicode",
+      "pass": true,
+      "suite": "challenge"
+    },
+    {
+      "name": "duplicate-snapshots",
+      "pass": true,
+      "suite": "challenge"
+    },
+    {
+      "name": "full-history",
+      "pass": true,
+      "suite": "challenge"
+    },
+    {
+      "name": "generated-119",
+      "pass": true,
+      "suite": "challenge"
+    },
+    {
+      "name": "generated-293",
+      "pass": true,
+      "suite": "challenge"
+    },
+    {
+      "name": "generated-727",
+      "pass": true,
+      "suite": "challenge"
+    },
+    {
+      "name": "generated-947",
+      "pass": true,
+      "suite": "challenge"
+    }
+  ],
+  "corpus": "histories-v1",
+  "elapsed_ms": 28937,
+  "failure_class": "pass",
+  "first_failure": null,
+  "image": "rust@sha256:bf7d87666c4da6eace19e06d21bc4859c6e2a5c97a21ac273b0e082112753cf0",
+  "limits": {
+    "build_s": 120,
+    "segment_s": 5,
+    "stdout_bytes": 131072
+  },
+  "patch_sha256": "18fd76f623ee13ffc9891561bf24417e94ed55d54529e75c2c9a1594827550ee",
+  "platform": "Linux-x86_64",
+  "python": "3.12.16",
+  "rust": "1.85.1",
+  "score": 1,
+  "seeds": [
+    119,
+    293,
+    727,
+    947
+  ],
+  "source": "df1e5ddf6f0f01d2988813d00ee3587d0969a839",
+  "task": "replay",
+  "task_version": "1.0.0",
+  "provenance": "Author alternative collected from a returned public replay export. No model session."
+}

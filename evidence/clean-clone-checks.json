@@ -1,0 +1,43 @@
+{
+  "source": "df1e5ddf6f0f01d2988813d00ee3587d0969a839",
+  "kind": "local-clean-clone",
+  "utc": "2026-12-07T16:30:19+00:00",
+  "python": "3.12.14",
+  "rust": "rustc 1.85.1 (4eb161250 2025-03-15)",
+  "git": "git version 2.56.0.windows.4",
+  "actionlint": "1.7.7",
+  "checks": [
+    {
+      "check": "contracts",
+      "exit": 0,
+      "elapsed_ms": 12343,
+      "tests": 12
+    },
+    {
+      "check": "evidence",
+      "exit": 0,
+      "elapsed_ms": 672
+    },
+    {
+      "check": "privacy",
+      "exit": 0,
+      "elapsed_ms": 4141
+    },
+    {
+      "check": "workflow-lint",
+      "exit": 0,
+      "elapsed_ms": 156
+    },
+    {
+      "check": "git-objects",
+      "exit": 0,
+      "elapsed_ms": 141
+    },
+    {
+      "check": "whitespace",
+      "exit": 0,
+      "elapsed_ms": 62
+    }
+  ],
+  "clean_after": true
+}
