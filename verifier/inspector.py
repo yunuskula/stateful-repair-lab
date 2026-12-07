@@ -4,8 +4,10 @@ from staging import pairs
 
 
 def strict(data):
+    def invalid_number(_):
+        raise ValueError("integer wire field required")
     return json.loads(data.decode("utf-8"), object_pairs_hook=pairs,
-                      parse_constant=lambda _: (_ for _ in ()).throw(ValueError("nonfinite")))
+                      parse_float=invalid_number, parse_constant=invalid_number)
 
 
 def inspect(data):

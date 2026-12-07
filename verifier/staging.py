@@ -52,7 +52,10 @@ def patch_bytes(tree, patch):
         src = result[name].decode("utf-8")
         if src.count(before) != 1:
             raise PolicyError("ambiguous or absent context")
-        data = src.replace(before, after, 1).encode("utf-8")
+        try:
+            data = src.replace(before, after, 1).encode("utf-8")
+        except UnicodeError as exc:
+            raise PolicyError("invalid Unicode source") from exc
         if len(data) > 65536:
             raise PolicyError("source size")
         result[name] = data

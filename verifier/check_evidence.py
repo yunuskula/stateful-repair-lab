@@ -1,0 +1,21 @@
+"""Verify published summaries against raw records and their pinned source inputs."""
+import json
+from pathlib import Path
+from report import summarize
+from staging import ROOT, git
+
+def main():
+    entries=sorted((ROOT/"evidence").glob("*.summary.json"))
+    if not entries:
+        raise ValueError("missing calibration evidence")
+    for path in entries:
+        raw=path.with_name(path.name.replace(".summary.json",".jsonl"))
+        rows=[json.loads(line) for line in raw.read_bytes().splitlines()]
+        result=summarize(rows)
+        if result!=json.loads(path.read_bytes()) or not result["gate_pass"]:
+            raise ValueError("evidence mismatch: "+path.name)
+        git("cat-file","-e",result["source"]+"^{commit}")
+        print(path.name,"reproduced")
+
+if __name__=="__main__":
+    main()

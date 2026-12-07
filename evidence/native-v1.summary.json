@@ -1,0 +1,99 @@
+{
+  "backend": "native",
+  "classes": {
+    "contract": 16,
+    "pass": 16,
+    "policy": 4
+  },
+  "duration_ms": {
+    "all": {
+      "max": 3125,
+      "median": 2438.0,
+      "min": 16,
+      "n": 36,
+      "p95": 2922
+    },
+    "by_class": {
+      "contract": {
+        "max": 3125,
+        "median": 2430.0,
+        "min": 2297,
+        "n": 16,
+        "p95": 3125
+      },
+      "pass": {
+        "max": 2922,
+        "median": 2476.5,
+        "min": 2297,
+        "n": 16,
+        "p95": 2922
+      },
+      "policy": {
+        "max": 78,
+        "median": 47.0,
+        "min": 16,
+        "n": 4,
+        "p95": 78
+      }
+    },
+    "reference": {
+      "max": 2922,
+      "median": 2492.0,
+      "min": 2297,
+      "n": 12,
+      "p95": 2922
+    }
+  },
+  "failed_checks": [],
+  "gate_pass": true,
+  "n": 36,
+  "per_control": {
+    "alternative": {
+      "pass": 4
+    },
+    "disallowed": {
+      "policy": 4
+    },
+    "mutation": {
+      "contract": 4
+    },
+    "reference": {
+      "pass": 12
+    },
+    "starter": {
+      "contract": 4
+    },
+    "wrong-a": {
+      "contract": 4
+    },
+    "wrong-b": {
+      "contract": 4
+    }
+  },
+  "per_task": {
+    "atomic": {
+      "contract": 4,
+      "pass": 4,
+      "policy": 1
+    },
+    "branch": {
+      "contract": 4,
+      "pass": 4,
+      "policy": 1
+    },
+    "reopen": {
+      "contract": 4,
+      "pass": 4,
+      "policy": 1
+    },
+    "replay": {
+      "contract": 4,
+      "pass": 4,
+      "policy": 1
+    }
+  },
+  "reference_flake_tasks": [],
+  "reference_repetitions": 12,
+  "source": "0a5b5a499859dbfc8caaff6e5a3674dde7ab4fa3",
+  "wrong_smoke_passes": 8
+}

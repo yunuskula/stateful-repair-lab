@@ -1,0 +1,1 @@
+Repair the issue in ISSUE.md. PROTOCOL.md defines the observable behavior. You may inspect the starter, edit the existing Rust application files, run the offline build and run the public smoke case. Preserve unrelated behavior. Finish within the session time budget and briefly explain your diagnosis and verification.
