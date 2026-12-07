@@ -76,6 +76,13 @@ def git(*args):
     return subprocess.check_output(["git", *args], cwd=ROOT)
 
 
+def trusted_checkout():
+    protected = ("author", "tasks", "subject", "verifier", "experiment")
+    diff = git("status", "--porcelain", "--untracked-files=all", "--", *protected)
+    if diff:
+        raise RuntimeError("grading requires a clean trusted checkout")
+
+
 def baseline():
     listing = git("ls-tree", "-r", "-z", BASE, "subject").split(b"\0")
     result = {}

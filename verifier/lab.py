@@ -11,7 +11,7 @@ from grade import grade, check
 from oracle import Journal
 from runtime import Isolated, Native, Outcome
 from staging import (ALLOW, IMAGE, ROOT, TASKS, PolicyError, baseline, control, digest, git,
-                     load_patch, patch_bytes, snapshot, starter, write_tree)
+                     load_patch, patch_bytes, snapshot, starter, trusted_checkout, write_tree)
 from corpus import Case, cases
 from reduce_trace import minimize
 
@@ -111,6 +111,7 @@ def main():
         if op == "reduce":
             p.add_argument("--case",required=True)
     args = parser.parse_args()
+    trusted_checkout()
     base = baseline()
     if args.op == "calibrate":
         return calibrate(args, base)

@@ -37,5 +37,6 @@ jobs:
         with:
           python-version: '3.12.12'
       - run: docker pull --platform linux/amd64 rust@sha256:bf7d87666c4da6eace19e06d21bc4859c6e2a5c97a21ac273b0e082112753cf0
+      - run: python verifier/test_isolation.py
       - run: python verifier/lab.py calibrate --out runs/ci.jsonl
       - run: python verifier/report.py runs/ci.jsonl

@@ -6,7 +6,7 @@ from pathlib import Path
 import re
 from lab import record
 from grade import grade
-from staging import ROOT, TASKS, PolicyError, baseline, digest, load_patch
+from staging import ROOT, TASKS, PolicyError, baseline, digest, load_patch, trusted_checkout
 
 PLAN = json.loads((ROOT/"experiment/plan.json").read_text())
 
@@ -54,6 +54,7 @@ def main():
     if a.op=="report":
         print(json.dumps(report(a.folder),indent=2))
         return
+    trusted_checkout()
     if (a.model_id,a.reasoning)!=(PLAN["configuration"]["model_id"],PLAN["configuration"]["reasoning"]):
         p.error("configuration differs from preregistration")
     if any(v is not None and v<0 for v in (a.input_tokens,a.output_tokens)):

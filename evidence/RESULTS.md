@@ -1,0 +1,40 @@
+# Calibration observations
+
+Each row in the raw data is a fresh grade of a declared author control. A score of one means all selected cases passed. Intentional rejections count as successful calibration checks.
+
+## Native author controls
+
+Source `0a5b5a499859dbfc8caaff6e5a3674dde7ab4fa3`. [Raw grades](native-v1.jsonl) · [Computed summary](native-v1.summary.json)
+
+| Task | Accepted | Contract failures | Policy rejections | Infrastructure |
+| --- | ---: | ---: | ---: | ---: |
+| atomic | 4 | 4 | 1 | 0 |
+| branch | 4 | 4 | 1 | 0 |
+| reopen | 4 | 4 | 1 | 0 |
+| replay | 4 | 4 | 1 | 0 |
+
+All 8 wrong repairs passed public smoke. The alternative passed on 4 starters. The 12 fresh reference grades produced 0 tasks with inconsistent outcomes. [Raw grades](native-v1.jsonl) · [Computed summary](native-v1.summary.json)
+
+| Grade duration (ms) | n | Min | Median | p95 | Max |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| all | 36 | 16 | 2438 | 2922 | 3125 |
+| reference | 12 | 2297 | 2492 | 2922 | 2922 |
+
+Median uses the middle observation or the mean of the two middle observations. The p95 uses nearest rank. Times include fresh staging, compilation and replay. [Raw grades](native-v1.jsonl) · [Computed summary](native-v1.summary.json)
+
+| Task | Wrong control | First failing case | Observable |
+| --- | --- | --- | --- |
+| atomic | wrong-a | partial-batches | text |
+| atomic | wrong-b | group-boundary | undo |
+| branch | wrong-a | redo-history-suppression | redo |
+| branch | wrong-b | rejected-fork | redo |
+| reopen | wrong-a | revision-ceiling | rev |
+| reopen | wrong-b | revision-ceiling | status |
+| replay | wrong-a | snapshot-round-trip | redo |
+| replay | wrong-b | snapshot-round-trip | text |
+
+Repetitions, all case verdicts, partial failures and patch digests are available per grade. [Raw grades](native-v1.jsonl) · [Computed summary](native-v1.summary.json)
+
+## Interpretation
+
+A smoke-only evaluation would accept each of the deliberately incomplete repairs listed above. The head-to-head controls establish discrimination on these finite histories. The positive controls saturate the suite by design. They provide no estimate of a model's pass fraction. Real-model evidence is pending. [Proposed protocol](../docs/EXPERIMENT.md)

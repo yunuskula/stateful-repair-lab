@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 from report import summarize
+from results_page import render
 from staging import ROOT, git
 
 def main():
@@ -16,6 +17,8 @@ def main():
             raise ValueError("evidence mismatch: "+path.name)
         git("cat-file","-e",result["source"]+"^{commit}")
         print(path.name,"reproduced")
+    if (ROOT/"evidence/RESULTS.md").read_text(encoding="utf-8") != render():
+        raise ValueError("published tables differ from raw records")
 
 if __name__=="__main__":
     main()
