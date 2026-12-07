@@ -34,6 +34,8 @@ The shared alternative changes the application to one chronological array with a
 
 The task-specific fail-to-pass set includes the public symptom and independently authored challenge histories. Pass-to-pass cases exercise legal round-trip, ordinary travel, malformed requests, stale edits and loss of unsaved text. Each starter must fail its public case and at least one private challenge and pass all preservation cases. Each wrong repair must compile, pass its public case and fail a challenge. Repeated references must agree on every case.
 
+Each task's `contracts.json` freezes the exact fail-to-pass and pass-to-pass partition observed in the native starter pilot. It includes generated cases whose outcomes vary by planted defect. The report checks every starter case against that partition and the complete scheduled case list. The raw `smoke`, `p2p` and `challenge` labels describe how histories were authored. Freezing the observed partition changed no stimulus or expected response.
+
 ## Generation and reduction
 
 Fixed-seed histories choose indices from current Unicode boundaries, revisions from the current clock and transitions from edits, grouped edits, travel, stale writes and partially invalid groups. The named cases add size and history ceilings, duplicate documents, multi-entry replay and deliberately unsaved suffixes. Seeds and release version live in each task manifest. The baseline Git object and canonical starter digest bind the task identity. Each planted patch has one causal change. There were no post-pilot task substitutions.

@@ -5,8 +5,9 @@ import json
 from math import ceil
 from pathlib import Path
 from statistics import median
-from staging import TASKS
+from staging import ROOT, TASKS
 from lab import KINDS
+from corpus import cases
 
 
 def summarize(rows):
@@ -35,10 +36,17 @@ def summarize(rows):
         suites = {s:[x["pass"] for x in r["cases"] if x["suite"]==s] for s in ("smoke","p2p","challenge")}
         if r["failure_class"] != cls or r["score"] != int(cls=="pass"):
             return False
+        if c != "disallowed":
+            schedule = [(case.name, case.suite) for case in cases(r["task"])]
+            if [(case["name"], case["suite"]) for case in r["cases"]] != schedule:
+                return False
         if c in ("reference","alternative"):
             return all(suites.values()) and all(x["pass"] for x in r["cases"])
         if c=="starter":
-            return suites["smoke"]==[False] and bool(suites["p2p"]) and all(suites["p2p"]) and False in suites["challenge"]
+            partition = json.loads((ROOT/"tasks"/r["task"]/"contracts.json").read_bytes())
+            observed = {name: [case["name"] for case in r["cases"] if case["pass"] is passed]
+                        for name, passed in (("fail_to_pass", False), ("pass_to_pass", True))}
+            return observed == partition and suites["smoke"]==[False] and all(suites["p2p"]) and False in suites["challenge"]
         if c.startswith("wrong"):
             return suites["smoke"]==[True] and False in suites["challenge"]
         return True

@@ -12,7 +12,7 @@ from inspector import inspect
 from lab import EMPTY, blind_tree, material
 from oracle import Journal
 from reduce_trace import minimize
-from runtime import Native, Outcome, bounded
+from runtime import Native, Outcome, bounded, exec_app
 from staging import ROOT, TASKS, PolicyError, baseline, load_patch, patch_bytes, snapshot, starter, write_tree
 from corpus import cases, generated
 
@@ -61,6 +61,11 @@ class Contracts(unittest.TestCase):
             self.assertFalse((folder/".git").exists())
             for name in ("author","verifier","manifest.json"):
                 self.assertFalse((folder/name).exists())
+            alternative = patch_bytes(tree, material("atomic", "alternative", self.base))
+            for name in ("src/history.rs", "src/codec.rs", "src/interface.rs"):
+                (folder/name).write_bytes(alternative[name])
+            returned = snapshot(folder, tree)
+            self.assertEqual(patch_bytes(tree, returned), alternative)
             (folder/"Cargo.lock").write_bytes(b"x")
             with self.assertRaises(PolicyError):
                 snapshot(folder,tree)
@@ -78,6 +83,13 @@ class Contracts(unittest.TestCase):
             with self.assertRaises(Outcome) as caught:
                 bounded([sys.executable,"-c",code],**limits)
             self.assertEqual(caught.exception.kind,"resource")
+
+    def test_application_owns_only_its_response(self):
+        with patch("runtime.admin", return_value=b"false"), patch("runtime.docker", side_effect=[
+            (2, b"", b"Error response from daemon"), (0, b"oom_kill 0\n", b"")
+        ]):
+            rc, output = exec_app("test", ["folio"], expected_codes=(0, 2))
+            self.assertEqual((rc, output), (2, b""))
 
     def test_framing_and_invalid_checkpoint(self):
         with tempfile.TemporaryDirectory() as d:
@@ -109,6 +121,17 @@ class Contracts(unittest.TestCase):
                 self.assertLessEqual(segment.count(["checkpoint"]),1)
         self.assertEqual(generated(119),generated(119))
         self.assertNotEqual(generated(119),generated(727))
+
+    def test_compressed_evidence_scan(self):
+        import gzip
+        import io
+        import zipfile
+        from audit import scan
+        bag = io.BytesIO()
+        with zipfile.ZipFile(bag, "w") as archive:
+            archive.writestr("synthetic.txt.gz", gzip.compress(b"AK" + b"IA" + b"0"*16))
+        findings = scan(bag.getvalue(), "fixture.zip")
+        self.assertTrue(any(rule == "provider token" for _, rule in findings))
 
 
 if __name__ == "__main__":

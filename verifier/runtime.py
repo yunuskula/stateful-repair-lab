@@ -111,7 +111,12 @@ def docker(*args, stdin=b"", timeout=30, cap=OUTPUT, errcap=16384):
 
 
 def admin(*args, **kwargs):
-    rc, output, _ = docker(*args, **kwargs)
+    try:
+        rc, output, _ = docker(*args, **kwargs)
+    except Outcome as exc:
+        if exc.detail == "wall limit":
+            raise Outcome("infrastructure", "container management timeout") from exc
+        raise
     if rc:
         raise Outcome("infrastructure", "container lifecycle")
     return output
@@ -173,15 +178,15 @@ def preflight():
         return limits
 
 
-def exec_app(name, args, **kwargs):
-    rc, stdout, err = docker("exec", "-i", name, *args, **kwargs)
+def exec_app(name, args, *, expected_codes, **kwargs):
+    rc, stdout, _ = docker("exec", "-i", name, *args, **kwargs)
     if rc:
         if admin("inspect", "-f", "{{.State.OOMKilled}}", name).strip() == b"true":
             raise Outcome("resource", "container memory limit")
         status, counters, _ = docker("exec", name, "cat", "/sys/fs/cgroup/memory.events")
         if status == 0 and any(line.startswith(b"oom_kill ") and int(line.split()[1]) for line in counters.splitlines()):
             raise Outcome("resource", "process memory limit")
-    if rc in (125, 126, 127) or (rc and b"Error response from daemon" in err):
+    if rc not in expected_codes:
         raise Outcome("infrastructure", "container exec")
     return rc, stdout
 
@@ -193,7 +198,7 @@ class Isolated:
             upload(name, tree)
             # Call the actual compiler toolchain, avoiding rustup network or home-directory writes.
             cmd = 'exec env -i HOME=/w TMPDIR=/w CARGO_HOME=/w/.cargo PATH=/usr/local/rustup/toolchains/1.85.1-x86_64-unknown-linux-gnu/bin:/usr/bin:/bin cargo build --offline --locked'
-            rc, _ = exec_app(name, ["sh", "-c", cmd], timeout=BUILD_S, errcap=262144)
+            rc, _ = exec_app(name, ["sh", "-c", cmd], expected_codes=(0, 101, 137, 152, 153), timeout=BUILD_S, errcap=262144)
             app_exit(rc, True)
             self.binary = admin("exec", name, "cat", "target/debug/folio", cap=8*1024*1024)
             if not self.binary.startswith(b"\x7fELF"):
@@ -206,10 +211,10 @@ class Isolated:
                 files["folio.json"] = checkpoint
             upload(name, files)
             cmd = 'env -i HOME=/w TMPDIR=/w PATH=/usr/bin:/bin ./folio; s=$?; case $s in 0|137|152|153) exit $s;; *) exit 2;; esac'
-            rc, output = exec_app(name, ["sh", "-c", cmd], stdin=frames, timeout=RUN_S)
+            rc, output = exec_app(name, ["sh", "-c", cmd], expected_codes=(0, 2, 137, 152, 153), stdin=frames, timeout=RUN_S)
             # Root filesystem and inspection utilities are read-only. Do not follow links or read devices.
-            probe = 'if test -L folio.json; then exit 11; elif test -f folio.json; then cat folio.json; elif test -e folio.json; then exit 11; else exit 10; fi'
-            status, data = exec_app(name, ["sh", "-c", probe], cap=DISK)
+            probe = 'if test -L folio.json; then exit 11; elif test -f folio.json; then cat folio.json || exit 11; elif test -e folio.json; then exit 11; else exit 10; fi'
+            status, data = exec_app(name, ["sh", "-c", probe], expected_codes=(0, 10, 11), cap=DISK)
             if status not in (0, 10):
                 raise Outcome("contract", "checkpoint file type")
             return rc, output, data if status == 0 else None

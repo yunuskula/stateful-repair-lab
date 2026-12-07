@@ -1,0 +1,24 @@
+{
+  "fail_to_pass": [
+    "public-smoke",
+    "revision-ceiling",
+    "group-boundary",
+    "stale-revision-replay",
+    "snapshot-round-trip",
+    "redo-history-suppression",
+    "rejected-fork",
+    "duplicate-snapshots",
+    "full-history",
+    "generated-119",
+    "generated-293",
+    "generated-727",
+    "generated-947"
+  ],
+  "pass_to_pass": [
+    "basic-round-trip",
+    "syntax-and-range",
+    "unsaved-session",
+    "partial-batches",
+    "size-and-unicode"
+  ]
+}

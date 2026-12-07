@@ -19,5 +19,6 @@
     293,
     727,
     947
-  ]
+  ],
+  "contract_partition": "contracts.json"
 }

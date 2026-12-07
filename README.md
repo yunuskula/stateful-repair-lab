@@ -30,7 +30,7 @@ python verifier/lab.py calibrate --out runs/calibration.jsonl
 python verifier/report.py runs/calibration.jsonl
 ```
 
-See [reproduction and failure handling](docs/REPRODUCE.md) for clean-clone and Windows instructions, [the engineering notes](docs/DESIGN.md) for the evaluation boundary, and [the wire contract](subject/PROTOCOL.md) for a runnable example.
+See [reproduction and failure handling](docs/REPRODUCE.md) for clean-clone commands, [offline Windows replay](docs/WINDOWS.md) for machines without Docker Desktop, [the engineering notes](docs/DESIGN.md) for the evaluation boundary, and [the wire contract](subject/PROTOCOL.md) for a runnable example.
 
 ## Repository map
 
