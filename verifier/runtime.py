@@ -1,6 +1,8 @@
 """Trusted process boundary. Native execution is reserved for bundled author controls."""
 import contextlib
+import functools
 import io
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -139,6 +141,38 @@ def upload(name, files):
     admin("exec", "-i", name, "tar", "--no-same-owner", "-xf", "-", stdin=archive(files))
 
 
+@functools.lru_cache(maxsize=1)
+def preflight():
+    """Fail closed when the daemon silently drops a requested resource limit."""
+    with box(3, "96m", "24m") as name:
+        info = json.loads(admin("inspect", name))[0]
+        host = info["HostConfig"]
+        def read(*args):
+            return admin("exec", name, *args).strip()
+        quota, period = read("cat", "/sys/fs/cgroup/cpu.max").split()
+        meminfo = read("cat", "/proc/meminfo").splitlines()
+        swap_absent = any(line.split() == [b"SwapTotal:", b"0", b"kB"] for line in meminfo)
+        status = read("cat", "/proc/self/status").splitlines()
+        limits = {
+            "network_none": host["NetworkMode"] == "none",
+            "root_readonly": host["ReadonlyRootfs"],
+            "capabilities_dropped": not host["Privileged"] and host["CapDrop"] == ["ALL"]
+                and any(line.startswith(b"CapEff:") and int(line.split()[1], 16) == 0 for line in status),
+            "no_host_mount": not host.get("Binds") and not any(m["Type"] in ("bind", "volume") for m in info["Mounts"]),
+            "ram": read("cat", "/sys/fs/cgroup/memory.max") == b"100663296",
+            "swap_disabled": swap_absent or host["MemorySwap"] == host["Memory"],
+            "pids": read("cat", "/sys/fs/cgroup/pids.max") == b"64",
+            "cpu": quota != b"max" and int(quota) == int(period),
+            "uid": read("id", "-u") == b"65534",
+            "seccomp": b"Seccomp:\t2" in status,
+            "no_new_privileges": b"NoNewPrivs:\t1" in status,
+        }
+        missing = [k for k, v in limits.items() if not v]
+        if missing:
+            raise Outcome("infrastructure", "runtime preflight: " + ", ".join(missing))
+        return limits
+
+
 def exec_app(name, args, **kwargs):
     rc, stdout, err = docker("exec", "-i", name, *args, **kwargs)
     if rc:
@@ -154,6 +188,7 @@ def exec_app(name, args, **kwargs):
 
 class Isolated:
     def __init__(self, directory, tree):
+        preflight()
         with box(100, "768m", "256m") as name:
             upload(name, tree)
             # Call the actual compiler toolchain, avoiding rustup network or home-directory writes.
