@@ -1,0 +1,5 @@
+[package]
+name = "json"
+version = "0.12.4"
+edition = "2018"
+license = "MIT OR Apache-2.0"
