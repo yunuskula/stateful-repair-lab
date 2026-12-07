@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "edits": [
+    {
+      "file": "src/codec.rs",
+      "before": "rev: undo.len() as u32",
+      "after": "rev: (undo.len() + 2 * redo.len()) as u32"
+    }
+  ]
+}

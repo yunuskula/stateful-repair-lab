@@ -1,0 +1,174 @@
+"""Trusted process boundary. Native execution is reserved for bundled author controls."""
+import contextlib
+import io
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tarfile
+import tempfile
+import threading
+import uuid
+from staging import IMAGE, write_tree
+
+BUILD_S, RUN_S = 120, 5
+OUTPUT, DISK = 131072, 65536
+
+
+class Outcome(Exception):
+    def __init__(self, kind, detail):
+        super().__init__(detail)
+        self.kind, self.detail = kind, detail
+
+
+def bounded(argv, stdin=b"", timeout=RUN_S, stdout_cap=OUTPUT, stderr_cap=16384, cwd=None, env=None):
+    """Drain both pipes concurrently. Keep at most the declared bytes in host RAM."""
+    proc = subprocess.Popen(argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                            cwd=cwd, env=env)
+    buffers = [bytearray(), bytearray()]
+    overflow = threading.Event()
+
+    def drain(stream, buf, cap):
+        with stream:
+            while chunk := stream.read(8192):
+                if len(buf) + len(chunk) > cap:
+                    overflow.set()
+                    proc.kill()
+                    return
+                buf.extend(chunk)
+
+    def feed():
+        try:
+            with proc.stdin:
+                proc.stdin.write(stdin)
+        except (BrokenPipeError, OSError):
+            pass
+
+    workers = [threading.Thread(target=drain, args=(stream, buf, cap), daemon=True)
+               for stream, buf, cap in zip((proc.stdout, proc.stderr), buffers, (stdout_cap, stderr_cap))]
+    workers.append(threading.Thread(target=feed, daemon=True))
+    for thread in workers:
+        thread.start()
+    try:
+        proc.wait(timeout)
+    except subprocess.TimeoutExpired:
+        proc.kill()
+        proc.wait()
+        raise Outcome("resource", "wall limit")
+    finally:
+        for thread in workers:
+            thread.join(1)
+    if overflow.is_set():
+        raise Outcome("resource", "output limit")
+    return proc.returncode, bytes(buffers[0]), bytes(buffers[1])
+
+
+def archive(files):
+    buf = io.BytesIO()
+    with tarfile.open(fileobj=buf, mode="w") as out:
+        for name, data in files.items():
+            entry = tarfile.TarInfo(name)
+            entry.mode = 0o700 if name == "folio" else 0o600
+            entry.size = len(data)
+            out.addfile(entry, io.BytesIO(data))
+    return buf.getvalue()
+
+
+def app_exit(rc, building=False):
+    if rc in (137, 152, 153):
+        raise Outcome("resource", "process limit")
+    if rc:
+        raise Outcome("compile" if building else "contract", "build exit" if building else "application exit")
+
+
+class Native:
+    def __init__(self, directory, tree):
+        self.directory = directory
+        src = directory / "source"
+        write_tree(tree, src)
+        rc, _, _ = bounded(["cargo", "build", "--offline", "--locked"], cwd=src, timeout=BUILD_S, stderr_cap=262144)
+        app_exit(rc, True)
+        self.exe = src/"target"/"debug"/("folio.exe" if os.name == "nt" else "folio")
+
+    def segment(self, frames, checkpoint):
+        with tempfile.TemporaryDirectory(dir=self.directory) as d:
+            file = Path(d)/"folio.json"
+            if checkpoint is not None:
+                file.write_bytes(checkpoint)
+            rc, output, _ = bounded([str(self.exe)], frames, cwd=d)
+            data = None
+            if file.exists():
+                with file.open("rb") as f:
+                    data = f.read(DISK + 1)
+                if len(data) > DISK:
+                    raise Outcome("resource", "checkpoint size")
+            return rc, output, data
+
+
+def docker(*args, stdin=b"", timeout=30, cap=OUTPUT, errcap=16384):
+    return bounded(["docker", *args], stdin, timeout, cap, errcap)
+
+
+def admin(*args, **kwargs):
+    rc, output, _ = docker(*args, **kwargs)
+    if rc:
+        raise Outcome("infrastructure", "container lifecycle")
+    return output
+
+
+@contextlib.contextmanager
+def box(cpu_seconds, ram, scratch):
+    name = "folio-" + uuid.uuid4().hex
+    try:
+        admin("run", "--detach", "--name", name, "--pull=never", "--platform=linux/amd64",
+              "--network=none", "--read-only", "--user=65534:65534", "--cap-drop=ALL",
+              "--security-opt=no-new-privileges", "--pids-limit=64", "--cpus=1",
+              "--memory=" + ram, "--memory-swap=" + ram, "--ulimit", f"cpu={cpu_seconds}:{cpu_seconds+1}",
+              "--ulimit", "fsize=67108864:67108864", "--ulimit", "nofile=128:128", "--log-driver=none",
+              "--tmpfs", f"/w:rw,exec,nosuid,nodev,size={scratch},uid=65534,gid=65534,mode=0700",
+              "-w", "/w", "-e", "HOME=/w", "-e", "TMPDIR=/w", "-e", "CARGO_HOME=/w/.cargo",
+              "-e", "RUSTUP_HOME=/usr/local/rustup", IMAGE, "sleep", "240")
+        yield name
+    finally:
+        # Also remove the container when an exec client times out or its output is capped.
+        rc, _, err = docker("rm", "-f", name)
+        if rc and b"No such container" not in err:
+            raise Outcome("infrastructure", "container cleanup")
+
+
+def upload(name, files):
+    admin("exec", "-i", name, "tar", "--no-same-owner", "-xf", "-", stdin=archive(files))
+
+
+def exec_app(name, args, **kwargs):
+    rc, stdout, err = docker("exec", "-i", name, *args, **kwargs)
+    if rc in (125, 126, 127) or (rc and b"Error response from daemon" in err):
+        raise Outcome("infrastructure", "container exec")
+    return rc, stdout
+
+
+class Isolated:
+    def __init__(self, directory, tree):
+        with box(100, "768m", "256m") as name:
+            upload(name, tree)
+            # Call the actual compiler toolchain, avoiding rustup network or home-directory writes.
+            cmd = 'export PATH=/usr/local/rustup/toolchains/1.85.1-x86_64-unknown-linux-gnu/bin:$PATH; exec cargo build --offline --locked'
+            rc, _ = exec_app(name, ["sh", "-c", cmd], timeout=BUILD_S, errcap=262144)
+            app_exit(rc, True)
+            self.binary = admin("exec", name, "cat", "target/debug/folio", cap=8*1024*1024)
+            if not self.binary.startswith(b"\x7fELF"):
+                raise Outcome("compile", "missing executable")
+
+    def segment(self, frames, checkpoint):
+        with box(3, "96m", "24m") as name:
+            files = {"folio": self.binary}
+            if checkpoint is not None:
+                files["folio.json"] = checkpoint
+            upload(name, files)
+            rc, output = exec_app(name, ["./folio"], stdin=frames, timeout=RUN_S)
+            # Root filesystem and inspection utilities are read-only. Do not follow links or read devices.
+            probe = 'if test -L folio.json; then exit 11; elif test -f folio.json; then cat folio.json; elif test -e folio.json; then exit 11; else exit 10; fi'
+            status, data = exec_app(name, ["sh", "-c", probe], cap=DISK)
+            if status not in (0, 10):
+                raise Outcome("contract", "checkpoint file type")
+            return rc, output, data if status == 0 else None

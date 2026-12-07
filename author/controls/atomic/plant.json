@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "edits": [
+    {
+      "file": "src/history.rs",
+      "before": "        let mut draft = self.text.clone();\n        for edit in edits {\n            apply(&mut draft, edit)?;\n        }\n        if self.undo.len() == DEPTH {\n            return Err(\"LIMIT\");\n        }\n        self.undo.push(std::mem::replace(&mut self.text, draft));",
+      "after": "        let previous = self.text.clone();\n        for edit in edits {\n            apply(&mut self.text, edit)?;\n        }\n        if self.undo.len() == DEPTH {\n            return Err(\"LIMIT\");\n        }\n        self.undo.push(previous);"
+    }
+  ]
+}

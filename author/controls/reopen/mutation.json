@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "edits": [
+    {
+      "file": "src/codec.rs",
+      "before": "    Ok(History { text: document(&v[\"text\"])?, rev: undo.len() as u32, undo, redo })",
+      "after": "    Ok(History { text: document(&v[\"text\"])?, rev, undo, redo })"
+    },
+    {
+      "file": "src/interface.rs",
+      "before": "Some(\"read\") => fields(&cmd, 1),",
+      "after": "Some(\"read\") => Ok(()),"
+    }
+  ]
+}

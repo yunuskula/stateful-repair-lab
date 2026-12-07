@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "edits": [
+    {
+      "file": "src/codec.rs",
+      "before": "    redo.clear();",
+      "after": "    redo.reverse();"
+    },
+    {
+      "file": "src/codec.rs",
+      "before": "undo: h.undo.clone(), redo: next_first",
+      "after": "undo: h.undo.iter().rev().cloned().collect::<Vec<_>>(), redo: next_first"
+    }
+  ]
+}

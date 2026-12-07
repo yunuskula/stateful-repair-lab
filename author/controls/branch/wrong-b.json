@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "edits": [
+    {
+      "file": "src/history.rs",
+      "before": "        let mut draft = self.text.clone();",
+      "after": "        self.redo.clear();\n        let mut draft = self.text.clone();"
+    }
+  ]
+}

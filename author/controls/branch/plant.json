@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "edits": [
+    {
+      "file": "src/history.rs",
+      "before": "        self.redo.clear();\n",
+      "after": ""
+    }
+  ]
+}

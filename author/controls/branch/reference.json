@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "edits": [
+    {
+      "file": "src/history.rs",
+      "before": "        self.rev += 1;\n        Ok(())\n    }\n\n    pub fn travel",
+      "after": "        self.redo.clear();\n        self.rev += 1;\n        Ok(())\n    }\n\n    pub fn travel"
+    }
+  ]
+}

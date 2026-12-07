@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "edits": [
+    {
+      "file": "src/codec.rs",
+      "before": "    redo.reverse();",
+      "after": "    redo.clear();"
+    }
+  ]
+}

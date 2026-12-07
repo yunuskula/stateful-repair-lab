@@ -1,0 +1,23 @@
+{
+  "task": "reopen",
+  "version": "1.0.0",
+  "baseline": "845693104d9332febe2ea498e269991446dcab90",
+  "starter_sha256": "78c26dcc5ec8d0afa8202bc28ca6315d078e184be1f430e50a9fc4266c13f719",
+  "allow": [
+    "src/codec.rs",
+    "src/history.rs",
+    "src/interface.rs",
+    "src/main.rs",
+    "src/text.rs"
+  ],
+  "smoke": "smoke.json",
+  "issue": "ISSUE.md",
+  "corpus": "histories-v1",
+  "alternative": "author/alternative",
+  "seeds": [
+    119,
+    293,
+    727,
+    947
+  ]
+}

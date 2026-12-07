@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "edits": [
+    {
+      "file": "src/codec.rs",
+      "before": "rev: undo.len() as u32",
+      "after": "rev"
+    },
+    {
+      "file": "src/interface.rs",
+      "before": "            h.check(number(&cmd[1])?)?;",
+      "after": "            let base = number(&cmd[1])?;\n            if base > h.rev { return Err(\"STALE\"); }"
+    }
+  ]
+}

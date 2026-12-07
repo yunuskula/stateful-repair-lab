@@ -1,0 +1,23 @@
+{
+  "task": "atomic",
+  "version": "1.0.0",
+  "baseline": "845693104d9332febe2ea498e269991446dcab90",
+  "starter_sha256": "c05766d34e9d55cff24afc736795d13944c460331a13f96002d5c292980059a0",
+  "allow": [
+    "src/codec.rs",
+    "src/history.rs",
+    "src/interface.rs",
+    "src/main.rs",
+    "src/text.rs"
+  ],
+  "smoke": "smoke.json",
+  "issue": "ISSUE.md",
+  "corpus": "histories-v1",
+  "alternative": "author/alternative",
+  "seeds": [
+    119,
+    293,
+    727,
+    947
+  ]
+}
