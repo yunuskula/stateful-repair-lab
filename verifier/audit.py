@@ -33,7 +33,7 @@ def scan(data, name, depth=0):
         # Preserve the upstream copyright notice verbatim. Scope this exception to its exact bytes.
         if rule == "email address" and hashlib.sha256(data).hexdigest() == "54c29864ac2101fdcb7ca34bfa1a26773ef1a641b282fe0e9187755b92011f96":
             continue
-        if re.search(pattern,cleaned):
+        if re.search(pattern,cleaned) or re.search(pattern,name.encode()):
             findings.append((name,rule))
     def child(reader, entry):
         return scan(reader.read(CAP+1), name+"!"+entry,depth+1)

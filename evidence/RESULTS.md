@@ -4,7 +4,7 @@ Each row in the raw data is a fresh grade of a declared author control. A score 
 
 ## Native author controls
 
-Source `0a5b5a499859dbfc8caaff6e5a3674dde7ab4fa3`. [Raw grades](native-v1.jsonl) · [Computed summary](native-v1.summary.json)
+Source `447716e9bc60174382d983a2c9aedf5deea6b4cb`. [Raw grades](native-release.jsonl) · [Computed summary](native-release.summary.json)
 
 | Task | Accepted | Contract failures | Policy rejections | Infrastructure |
 | --- | ---: | ---: | ---: | ---: |
@@ -13,14 +13,14 @@ Source `0a5b5a499859dbfc8caaff6e5a3674dde7ab4fa3`. [Raw grades](native-v1.jsonl)
 | reopen | 4 | 4 | 1 | 0 |
 | replay | 4 | 4 | 1 | 0 |
 
-All 8 wrong repairs passed public smoke. The alternative passed on 4 starters. The 12 fresh reference grades produced 0 tasks with inconsistent outcomes. [Raw grades](native-v1.jsonl) · [Computed summary](native-v1.summary.json)
+All 8 wrong repairs passed public smoke. The alternative passed on 4 starters. The 12 fresh reference grades produced 0 tasks with inconsistent outcomes. [Raw grades](native-release.jsonl) · [Computed summary](native-release.summary.json)
 
 | Grade duration (ms) | n | Min | Median | p95 | Max |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| all | 36 | 16 | 2438 | 2922 | 3125 |
-| reference | 12 | 2297 | 2492 | 2922 | 2922 |
+| all | 36 | 31 | 2320 | 2532 | 2593 |
+| reference | 12 | 2297 | 2367 | 2532 | 2532 |
 
-Median uses the middle observation or the mean of the two middle observations. The p95 uses nearest rank. Times include fresh staging, compilation and replay. [Raw grades](native-v1.jsonl) · [Computed summary](native-v1.summary.json)
+Median uses the middle observation or the mean of the two middle observations. The p95 uses nearest rank. Times include fresh staging, compilation and replay. [Raw grades](native-release.jsonl) · [Computed summary](native-release.summary.json)
 
 | Task | Wrong control | First failing case | Observable |
 | --- | --- | --- | --- |
@@ -33,7 +33,7 @@ Median uses the middle observation or the mean of the two middle observations. T
 | replay | wrong-a | snapshot-round-trip | redo |
 | replay | wrong-b | snapshot-round-trip | text |
 
-Repetitions, all case verdicts, partial failures and patch digests are available per grade. [Raw grades](native-v1.jsonl) · [Computed summary](native-v1.summary.json)
+Repetitions, all case verdicts, partial failures and patch digests are available per grade. [Raw grades](native-release.jsonl) · [Computed summary](native-release.summary.json)
 
 ## Interpretation
 

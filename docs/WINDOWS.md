@@ -4,6 +4,8 @@ The primary reproduction target is a Linux Docker daemon. The optional Windows p
 
 A pre-populated cache was prepared beside the local checkout in `../.lab-tools`. From the repository root, the following commands replay the Linux checks. Choose fresh output paths. The probe exercises kernel-enforced settings, diagnostic controls and a real submitted reference patch. Full mode runs the calibration matrix.
 
+During a full run the launcher synchronizes each finished grade into `grades.partial.jsonl` on the host. On success it compares those checkpoint bytes to the guest's exported `grades.jsonl`. An interrupted console or guest therefore leaves the completed observations available.
+
 ```powershell
 python ops/windows_replay.py --cache ../.lab-tools --mode probe --out runs/windows-probe
 python ops/windows_replay.py --cache ../.lab-tools --mode full --out runs/windows-calibration

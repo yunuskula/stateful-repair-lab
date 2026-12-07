@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import sys
 import tarfile
 import tempfile
 import threading
@@ -49,7 +50,22 @@ def prepare(cache, work, mode):
     subprocess.run([str(cache / "qemu/qemu-img.exe"), "create", "-f", "qcow2", str(work/"data.qcow2"), "10G"], check=True)
 
 
-def launch(cache, work):
+def relay(line, destination):
+    prefix = b"FOLIO_GRADE "
+    if line.startswith(prefix):
+        raw = line[len(prefix):].rstrip(b"\r")
+        record = json.loads(raw)
+        with (destination/"grades.partial.jsonl").open("ab") as output:
+            output.write(raw+b"\n")
+            output.flush()
+            os.fsync(output.fileno())
+        print(record["task"], record["control"], record["repetition"], record["failure_class"], flush=True)
+    else:
+        sys.stdout.buffer.write(line+b"\n")
+        sys.stdout.buffer.flush()
+
+
+def launch(cache, work, destination):
     qemu = cache / "qemu"
     command = [str(qemu/"qemu-system-x86_64.exe"), "-accel","whpx","-machine","q35","-smp","1","-m","4096",
                "-display","none","-monitor","none","-serial","stdio","-no-reboot","-nic","none","-L",str(qemu/"share"),
@@ -72,6 +88,7 @@ def launch(cache, work):
             tail = b""
             stage = 0
             success = False
+            pending = b""
             while chunk := os.read(proc.stdout.fileno(),8192):
                 tail = (tail + chunk)[-4096:]
                 if stage == 0 and b"login:" in tail:
@@ -83,7 +100,12 @@ def launch(cache, work):
                          "sync; echo DONE-$rc; poweroff -f")
                     stage, tail = 2, b""
                 elif stage == 2:
-                    print(chunk.decode(errors="replace"), end="", flush=True)
+                    lines = (pending + chunk).split(b"\n")
+                    pending = lines.pop()
+                    if len(pending) > 65536:
+                        raise ValueError("guest console frame too large")
+                    for line in lines:
+                        relay(line, destination)
                     success |= b"DONE-0" in tail
             return success and proc.wait() == 0
         finally:
@@ -101,11 +123,11 @@ def main():
     if a.out.exists():
         p.error("choose a fresh output directory")
     cache = a.cache.resolve()
+    a.out.mkdir(parents=True)
     with tempfile.TemporaryDirectory(prefix="folio-vm-") as tmp:
         work = Path(tmp)
         prepare(cache,work,a.mode)
-        ok = launch(cache,work)
-        a.out.mkdir(parents=True)
+        ok = launch(cache,work,a.out)
         with tarfile.open(work/"output.raw","r:") as tar:
             for entry in tar:
                 name = entry.name.removeprefix("./")
@@ -114,6 +136,11 @@ def main():
                         f.write(tar.extractfile(entry).read())
         if not ok:
             raise SystemExit("guest did not complete; inspect partial records")
+        if a.mode == "full":
+            partial = a.out/"grades.partial.jsonl"
+            if partial.read_bytes() != (a.out/"grades.jsonl").read_bytes():
+                raise ValueError("console checkpoints differ from guest records")
+            partial.unlink()
         print("Offline guest completed.")
 
 

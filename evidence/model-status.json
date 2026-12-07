@@ -1,0 +1,38 @@
+{
+  "attempted": 0,
+  "pending": 12,
+  "by_task": {
+    "atomic": {
+      "attempted": 0,
+      "scored": 0,
+      "passed": 0,
+      "pass_fraction": null,
+      "infrastructure": 0,
+      "classes": {}
+    },
+    "branch": {
+      "attempted": 0,
+      "scored": 0,
+      "passed": 0,
+      "pass_fraction": null,
+      "infrastructure": 0,
+      "classes": {}
+    },
+    "reopen": {
+      "attempted": 0,
+      "scored": 0,
+      "passed": 0,
+      "pass_fraction": null,
+      "infrastructure": 0,
+      "classes": {}
+    },
+    "replay": {
+      "attempted": 0,
+      "scored": 0,
+      "passed": 0,
+      "pass_fraction": null,
+      "infrastructure": 0,
+      "classes": {}
+    }
+  }
+}

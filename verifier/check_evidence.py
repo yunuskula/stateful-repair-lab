@@ -3,10 +3,11 @@ import json
 from pathlib import Path
 from report import summarize
 from results_page import render
+from experiment import report as model_report
 from staging import ROOT, git
 
 def main():
-    entries=sorted((ROOT/"evidence").glob("*.summary.json"))
+    entries=sorted((ROOT/"evidence").rglob("*.summary.json"))
     if not entries:
         raise ValueError("missing calibration evidence")
     for path in entries:
@@ -19,6 +20,8 @@ def main():
         print(path.name,"reproduced")
     if (ROOT/"evidence/RESULTS.md").read_text(encoding="utf-8") != render():
         raise ValueError("published tables differ from raw records")
+    if json.loads((ROOT/"evidence/model-status.json").read_bytes()) != model_report(ROOT/"evidence"/"manual-v1"):
+        raise ValueError("model evidence status differs from recorded attempts")
 
 if __name__=="__main__":
     main()

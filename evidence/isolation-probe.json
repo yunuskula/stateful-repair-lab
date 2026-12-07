@@ -1,0 +1,34 @@
+{
+  "source": "1e6884d613a8449b9d3b483505e31b13eafc6226",
+  "linux": "6.12.115-0-virt",
+  "alpine": "3.22.8",
+  "docker": "28.3.3",
+  "qemu": "10.2.0",
+  "acceleration": "WHPX",
+  "guest_vcpus": 1,
+  "guest_ram_mib": 4096,
+  "guest_network_adapters": 0,
+  "preflight": {
+    "checks": {
+      "capabilities_dropped": true,
+      "cpu": true,
+      "network_none": true,
+      "no_host_mount": true,
+      "no_new_privileges": true,
+      "pids": true,
+      "ram": true,
+      "root_readonly": true,
+      "seccomp": true,
+      "swap_disabled": true,
+      "uid": true
+    },
+    "diagnostics": [
+      "compile",
+      "resource"
+    ]
+  },
+  "provisioning": "verified OCI blobs from a guest-loopback provisioning mirror",
+  "host_os": "Windows",
+  "host_release": "11",
+  "host_build": "10.0.26300"
+}

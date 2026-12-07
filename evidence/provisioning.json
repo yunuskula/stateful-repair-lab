@@ -1,0 +1,56 @@
+{
+  "kind": "local-infrastructure-observations",
+  "candidate_scores": false,
+  "events": [
+    {
+      "step": "inventory",
+      "outcome": "setup_required",
+      "observation": "Initial Windows workspace was empty. No Docker executable or installed WSL distribution was available."
+    },
+    {
+      "step": "online-guest-packages",
+      "outcome": "interrupted",
+      "observation": "Package transfer stopped advancing. The disposable guest was stopped and the packages were fetched and verified outside it."
+    },
+    {
+      "step": "diskless-apk-install",
+      "outcome": "preflight_failure",
+      "observation": "Diskless package retention and mismatched preinstalled dependency versions blocked setup. Explicit ephemeral installation and matching signed packages resolved it."
+    },
+    {
+      "step": "ext4-mount",
+      "outcome": "preflight_failure",
+      "observation": "Filesystem autodetection failed. Loading the ext4 module and specifying the filesystem type mounted the private data disk."
+    },
+    {
+      "step": "bundle-clone",
+      "outcome": "preflight_failure",
+      "observation": "A branch-only Git bundle had no default HEAD. The reproducible launcher checks out main explicitly."
+    },
+    {
+      "step": "runtime-limits",
+      "outcome": "preflight_failure",
+      "observation": "The first assertion expected Docker swap accounting. The guest has no swap. The revised probe accepts a confirmed swap-free host and independently checks the actual memory ceiling, CPU quota and PID bound."
+    },
+    {
+      "step": "stderr-review",
+      "outcome": "grader_revision",
+      "observation": "Review found a diagnostic-string heuristic for daemon errors. The release grader uses reserved wrapper exit statuses and kernel counters. A dedicated regression test checks the classification."
+    },
+    {
+      "step": "windows-console-relay",
+      "outcome": "incomplete-replication",
+      "observation": "Splitting a UTF-8 character across serial reads exposed a Windows console encoding error. The first packaged full replay stopped in the atomic task; no completed cohort was exported. The revised launcher relays complete records, checkpoints them to the host and preserves raw console bytes. The interrupted run is excluded from grade distributions."
+    },
+    {
+      "step": "remote-ci",
+      "outcome": "unexecuted",
+      "observation": "Publication requires owner approval. No GitHub Actions run exists for this local release."
+    },
+    {
+      "step": "real-model",
+      "outcome": "pending_authorization",
+      "observation": "No submissions, paid API calls or live evaluation sessions were initiated."
+    }
+  ]
+}

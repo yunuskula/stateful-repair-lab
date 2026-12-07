@@ -26,13 +26,27 @@ until docker info >/dev/null 2>&1; do
     sleep 1
 done
 image=rust@sha256:bf7d87666c4da6eace19e06d21bc4859c6e2a5c97a21ac273b0e082112753cf0
-docker pull --platform linux/amd64 "$image"
+docker pull --quiet --platform linux/amd64 "$image"
 git clone -q -b main /tmp/source.bundle /tmp/review
 cd /tmp/review
 python3 verifier/test_isolation.py > /tmp/results/runtime.json
 cat /tmp/results/runtime.json
 if test "$(cat /tmp/mode)" = full; then
-    python3 verifier/lab.py calibrate --out /tmp/results/grades.jsonl
+    grades=/tmp/results/grades.jsonl
+    python3 verifier/lab.py calibrate --out "$grades" >/tmp/calibration.log 2>&1 &
+    job=$!
+    sent=0
+    publish() {
+        test -f "$grades" || return 0
+        count=$(wc -l < "$grades")
+        if test "$count" -gt "$sent"; then
+            sed -n "$((sent+1)),${count}p" "$grades" | sed 's/^/FOLIO_GRADE /'
+            sent=$count
+        fi
+    }
+    while kill -0 "$job" 2>/dev/null; do publish; sleep 2; done
+    publish
+    wait "$job" || { tail /tmp/calibration.log; exit 1; }
     python3 verifier/report.py /tmp/results/grades.jsonl > /tmp/results/summary.json
 else
     python3 verifier/lab.py grade replay author/controls/replay/reference.json --out /tmp/results/sample.json
