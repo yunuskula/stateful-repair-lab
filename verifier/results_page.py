@@ -1,7 +1,7 @@
 """Render the portable calibration tables directly from raw grade records."""
 import json
 from report import summarize
-from staging import ROOT, TASKS
+from staging import ROOT
 
 def render():
     lines=["# Calibration observations","",

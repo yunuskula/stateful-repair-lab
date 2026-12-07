@@ -3,10 +3,8 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
-import shutil
 import subprocess
-from urllib.error import HTTPError
-from urllib.request import Request, urlopen
+from urllib.request import urlopen
 
 from windows_replay import MANIFEST, OPS, verify_file
 

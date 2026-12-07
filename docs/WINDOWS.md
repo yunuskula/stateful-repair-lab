@@ -12,6 +12,8 @@ python ops/windows_replay.py --cache ../.lab-tools --mode full --out runs/window
 python verifier/report.py runs/windows-calibration/grades.jsonl
 ```
 
+To grade a reviewed return without recording a model attempt, run `python ops/windows_replay.py --cache ../.lab-tools --mode grade --task replay --patch reviewed.json --out runs/reviewed-grade`. Read the actual verdict from `sample.json`. The wrapper completing successfully means it transported a grade. That grade can contain a failing score.
+
 For a new machine, use a separate cache directory and provide the path to a full 7-Zip executable. The following setup command requires network access. It verifies the QEMU distribution before extraction, checks the ISO and signed-package bytes, and authenticates each OCI blob by digest. Alpine verifies package signatures again inside the guest. Subsequent replay is offline. A retired Alpine mirror package requires an archived copy with the exact locked checksum. The existing cache can be copied between trusted machines.
 
 ```powershell

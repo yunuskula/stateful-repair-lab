@@ -1,6 +1,5 @@
 """Fast deterministic verifier checks. Trusted controls only. No model calls."""
 import json
-import os
 from pathlib import Path
 import subprocess
 import sys
@@ -13,7 +12,7 @@ from lab import EMPTY, blind_tree, material
 from oracle import Journal
 from reduce_trace import minimize
 from runtime import Native, Outcome, bounded, exec_app
-from staging import ROOT, TASKS, PolicyError, baseline, load_patch, patch_bytes, snapshot, starter, write_tree
+from staging import ROOT, TASKS, PolicyError, baseline, patch_bytes, snapshot, starter, write_tree
 from corpus import cases, generated
 
 
@@ -132,6 +131,41 @@ class Contracts(unittest.TestCase):
             archive.writestr("synthetic.txt.gz", gzip.compress(b"AK" + b"IA" + b"0"*16))
         findings = scan(bag.getvalue(), "fixture.zip")
         self.assertTrue(any(rule == "provider token" for _, rule in findings))
+
+    def test_manual_report_denominators(self):
+        from experiment import report
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            common = {"source": "test-only", "harness": "test-only", "model_id": "test-only", "reasoning": "test-only"}
+            for slot, outcome, score in ((1, "pass", 1), (8, "infrastructure", None), (10, "compile", 0)):
+                row = dict(common, slot=slot, task="atomic", failure_class=outcome, score=score)
+                (directory/f"slot-{slot:02}.json").write_text(json.dumps(row))
+            (directory/"slot-02.json").write_text(json.dumps(dict(slot=2,task="branch",status="skipped",reason="quota")))
+            result = report(directory)
+            self.assertEqual((result["attempted"], result["skipped"], result["pending"]), (3, 1, 8))
+            atomic = result["by_task"]["atomic"]
+            self.assertEqual((atomic["scored"], atomic["pass_fraction"], atomic["infrastructure"]), (2, .5, 1))
+            self.assertIsNone(result["by_task"]["branch"]["pass_fraction"])
+
+    def test_published_debug_witness(self):
+        from corpus import Case
+        sample = json.loads((ROOT/"evidence/reduced-atomic.json").read_bytes())
+        case = next(c for c in cases("atomic") if c.name == sample["case"])
+        patch = material("atomic", sample["patch"], self.base)
+        with tempfile.TemporaryDirectory() as d:
+            engine = Native(Path(d), patch_bytes(starter("atomic", self.base), patch))
+            def leaks_text(segments):
+                failure = check(engine, Case(case.name, case.suite, segments))
+                return failure and failure["field"] == "text"
+            reduced = minimize(case.segments, leaks_text)
+            self.assertEqual(reduced, sample["trace"])
+            frames = b"".join(json.dumps(cmd).encode() + b"\n" for cmd in reduced[0])
+            rc, stdout, disk = engine.segment(frames, None)
+            self.assertEqual((rc, disk), (0, None))
+            model = Journal()
+            for expected, cmd, line in zip(sample["observations"], reduced[0], stdout.splitlines(), strict=True):
+                model, status = model.step(cmd)
+                self.assertEqual(expected, {"request": cmd, "expected": model.response(status), "observed": json.loads(line)})
 
 
 if __name__ == "__main__":

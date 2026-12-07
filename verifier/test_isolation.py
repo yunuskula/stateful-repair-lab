@@ -1,10 +1,8 @@
 """Inspect the effective Linux runtime, then grade benign diagnostic controls."""
 import json
-from pathlib import Path
-import tempfile
 from grade import grade
 from runtime import preflight
-from staging import BASE, IMAGE, baseline
+from staging import baseline
 
 
 def main():

@@ -3,14 +3,13 @@ import argparse
 import json
 import os
 from pathlib import Path
-import platform
 import subprocess
 import sys
 import tempfile
 from grade import grade, check
 from oracle import Journal
-from runtime import Isolated, Native, Outcome
-from staging import (ALLOW, IMAGE, ROOT, TASKS, PolicyError, baseline, control, digest, git,
+from runtime import Isolated, Outcome
+from staging import (IMAGE, ROOT, TASKS, PolicyError, baseline, control,
                      load_patch, patch_bytes, snapshot, starter, trusted_checkout, write_tree)
 from corpus import Case, cases
 from reduce_trace import minimize

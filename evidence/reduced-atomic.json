@@ -1,0 +1,100 @@
+{
+  "source": "0aea29a10068bb8ca7c4003040049279b44d748a",
+  "task": "atomic",
+  "task_version": "1.0.0",
+  "case": "partial-batches",
+  "patch": "wrong-a",
+  "backend": "native-author-control",
+  "trace": [
+    [
+      [
+        "edit",
+        0,
+        [
+          [
+            0,
+            0,
+            "\u00e9"
+          ]
+        ]
+      ],
+      [
+        "edit",
+        1,
+        [
+          [
+            2,
+            2,
+            "t"
+          ],
+          [
+            1,
+            1,
+            "x"
+          ]
+        ]
+      ]
+    ]
+  ],
+  "observations": [
+    {
+      "request": [
+        "edit",
+        0,
+        [
+          [
+            0,
+            0,
+            "\u00e9"
+          ]
+        ]
+      ],
+      "expected": {
+        "status": "OK",
+        "text": "\u00e9",
+        "rev": 1,
+        "undo": 1,
+        "redo": 0
+      },
+      "observed": {
+        "status": "OK",
+        "text": "\u00e9",
+        "rev": 1,
+        "undo": 1,
+        "redo": 0
+      }
+    },
+    {
+      "request": [
+        "edit",
+        1,
+        [
+          [
+            2,
+            2,
+            "t"
+          ],
+          [
+            1,
+            1,
+            "x"
+          ]
+        ]
+      ],
+      "expected": {
+        "status": "BOUNDARY",
+        "text": "\u00e9",
+        "rev": 1,
+        "undo": 1,
+        "redo": 0
+      },
+      "observed": {
+        "status": "BOUNDARY",
+        "text": "\u00e9t",
+        "rev": 1,
+        "undo": 1,
+        "redo": 0
+      }
+    }
+  ]
+}

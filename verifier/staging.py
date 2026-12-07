@@ -77,7 +77,7 @@ def git(*args):
 
 
 def trusted_checkout():
-    protected = ("author", "tasks", "subject", "verifier", "experiment")
+    protected = ("author", "tasks", "subject", "verifier", "experiment", "ops")
     diff = git("status", "--porcelain", "--untracked-files=all", "--", *protected)
     if diff:
         raise RuntimeError("grading requires a clean trusted checkout")

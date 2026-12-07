@@ -1,6 +1,7 @@
 """Offline Windows replay from cached public inputs using a disposable WHPX VM."""
 import argparse
 import hashlib
+import io
 import json
 import os
 from pathlib import Path
@@ -22,7 +23,7 @@ def verify_file(path, expected):
             raise ValueError("cache checksum: " + path.name)
 
 
-def prepare(cache, work, mode):
+def prepare(cache, work, mode, task=None, patch=None):
     locked = json.loads((OPS / "windows-inputs.json").read_bytes())
     for name, value in locked.items():
         verify_file(cache / name, value)
@@ -42,6 +43,16 @@ def prepare(cache, work, mode):
             tar.add(work / name, arcname=name)
         for name in ("guest.sh", "mirror.py"):
             tar.add(OPS / name, arcname=name)
+        if mode == "grade":
+            from stat import S_ISREG
+            metadata = patch.lstat()
+            if not S_ISREG(metadata.st_mode) or metadata.st_nlink != 1 or getattr(metadata, "st_file_attributes", 0) & 1024:
+                raise ValueError("regular reviewed patch required")
+            submitted = patch.read_bytes() if metadata.st_size <= 1048576 else b"{}"
+            for name, raw in (("task", task.encode("ascii")), ("reviewed.json", submitted)):
+                entry = tarfile.TarInfo(name)
+                entry.size = len(raw)
+                tar.addfile(entry, io.BytesIO(raw))
         for name in locked:
             if name.startswith("apk/"):
                 tar.add(cache / name, arcname=name)
@@ -118,15 +129,19 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--cache", type=Path, required=True)
     p.add_argument("--out", type=Path, required=True)
-    p.add_argument("--mode", choices=["probe","full"], default="probe")
+    p.add_argument("--mode", choices=["probe","full","grade"], default="probe")
+    p.add_argument("--task", choices=["atomic","branch","reopen","replay"])
+    p.add_argument("--patch", type=Path)
     a = p.parse_args()
+    if (a.mode == "grade") != bool(a.patch and a.task) or bool(a.patch) != bool(a.task):
+        p.error("grade mode takes both --task and --patch")
     if a.out.exists():
         p.error("choose a fresh output directory")
     cache = a.cache.resolve()
     a.out.mkdir(parents=True)
     with tempfile.TemporaryDirectory(prefix="folio-vm-") as tmp:
         work = Path(tmp)
-        prepare(cache,work,a.mode)
+        prepare(cache,work,a.mode,a.task,a.patch)
         ok = launch(cache,work,a.out)
         with tarfile.open(work/"output.raw","r:") as tar:
             for entry in tar:

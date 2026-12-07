@@ -48,6 +48,8 @@ if test "$(cat /tmp/mode)" = full; then
     publish
     wait "$job" || { tail /tmp/calibration.log; exit 1; }
     python3 verifier/report.py /tmp/results/grades.jsonl > /tmp/results/summary.json
+elif test "$(cat /tmp/mode)" = grade; then
+    python3 verifier/lab.py grade "$(cat /tmp/task)" /tmp/reviewed.json --out /tmp/results/sample.json || test -s /tmp/results/sample.json
 else
     python3 verifier/lab.py grade replay author/controls/replay/reference.json --out /tmp/results/sample.json
 fi

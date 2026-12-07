@@ -4,7 +4,6 @@ import gzip
 import hashlib
 import io
 import lzma
-from pathlib import Path
 import re
 import subprocess
 import tarfile

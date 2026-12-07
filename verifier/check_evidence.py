@@ -1,6 +1,5 @@
 """Verify published summaries against raw records and their pinned source inputs."""
 import json
-from pathlib import Path
 from report import summarize
 from results_page import render
 from experiment import report as model_report

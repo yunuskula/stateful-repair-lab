@@ -42,9 +42,13 @@ Fixed-seed histories choose indices from current Unicode boundaries, revisions f
 
 The reducer deletes whole restart segments and individual requests in deterministic order, replaying the candidate each time. It preserves the first differing observable field. The result is deletion-minimal under that predicate and order. It does not claim shortest possible input or automatically repair revision literals after deletion. [Actual-binary reducer test](../verifier/test_lab.py)
 
+In the reduced partial-batch witness, the client first inserts `é`. Its next group appends `t` and then tries to splice at byte offset one, inside the original character. The wrong repair returns the expected `BOUNDARY` status, revision and history depths. Its response text is `ét`; the committed document should still be `é`. Checking the error code alone misses the leak. The fast suite reproduces the minimized requests and every published expected and observed field. [Recorded witness](../evidence/reduced-atomic.json)
+
 ## Grading boundary
 
 A trusted operator controls the verifier checkout, its Git object database, Docker daemon and image cache. The grader reconstructs regular files from the pinned baseline commit, applies the task's plant in memory, verifies the starter digest and applies bounded exact-context edits to allowed Rust files. Staging starts afresh for every grade. Candidate paths never direct filesystem writes. The export collector rejects missing, extra, linked or modified protected inputs and ignores the local Git database and build products. Only reviewed content from allowed app files crosses the grading boundary.
+
+Close the solver session and copy the return into an operator-owned directory before review. Admission assumes the submitted file cannot change between review and staging. The CLI checks that protected source and verifier paths in the trusted checkout match HEAD.
 
 Build and runtime use separate nonprivileged containers. The host streams a tar archive of selected files into a size-limited tmpfs. The build returns only a bounded executable. A run receives that executable, current process input and, where appropriate, the previously observed checkpoint. Each segment has its own container. The host reads program stdout and the regular checkpoint file separately. There are no host mounts or Docker socket, no network interface beyond loopback, a read-only image root, dropped capabilities, default seccomp, no-new-privileges and process/CPU/memory limits. The verifier and corpus stay outside. The trusted daemon should use a clean CLI configuration without proxy credentials. Candidate scores originate in the host process.
 

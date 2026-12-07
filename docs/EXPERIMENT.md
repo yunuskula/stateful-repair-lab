@@ -32,7 +32,11 @@ python verifier/experiment.py report runs/manual-v1
 
 On Windows the executable is `target/debug/folio.exe`. Use `--input-tokens` and `--output-tokens` only for reported values. Each record carries task and corpus versions, prompt and issue digests, configuration, patch digest, source revision, numeric limits, elapsed units, class and binary score. The record command reads the actual isolated grade.
 
+On the Windows host with the prepared offline cache, append `--windows-cache ../.lab-tools` to the record command. It sends the reviewed patch to a fresh Linux VM and validates the returned grade's task, source and patch identity. Keep the trusted checkout on main when using the VM bundle path.
+
 Report per-task passed/scored and attempted counts, infrastructure events and unfilled slots. With small samples, compare fractions descriptively. Report all-success or all-failure conditions as ceiling or floor observations. No pass@k estimate is specified. The control cohort supplies no estimate of model difficulty. A second configuration requires another approved matched plan.
+
+After an authorized study starts, an allocated slot that cannot be opened may be recorded with `python verifier/experiment.py skip runs/manual-v1 --slot SLOT --reason quota`. The report counts a skipped slot separately from an attempted session with an infrastructure error. Unopened slots stay pending until the operator records a disposition. The first recorded attempt fixes the trusted checkout revision and Codex build for subsequent submissions.
 
 ## Release changes what “held out” means
 
