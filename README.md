@@ -9,7 +9,7 @@ Stateful Repair Lab evaluates whether a coding agent can repair a small Rust edi
 | [An obsolete base works after reopen](tasks/reopen/ISSUE.md) | Checkpoint decode → revision guard → history travel | Equal stack depths reached at different revisions |
 | [Saved redo cannot replay](tasks/replay/ISSUE.md) | Checkpoint order → restore → repeated redo | Correct depth with the next two documents interchanged |
 
-**Evidence.** The [calibration results](evidence/RESULTS.md) distinguish known-good references, a structurally different implementation, plausible wrong fixes, planted mutations and rejected file edits. The [model experiment](docs/EXPERIMENT.md) awaits owner authorization. Calibration measures the grader's discrimination on declared controls. Model success rates require independent attempts.
+**Evidence.** Calibration distinguishes known-good references, a structurally different implementation, plausible wrong fixes, planted mutations and rejected file edits. The owner authorized the model study. The signed-in Codex catalog omits the registered model, so all study slots are pending and no model success rate is available. [Calibration results](evidence/RESULTS.md) · [Study protocol](docs/EXPERIMENT.md) · [Model preflight](evidence/model-preflight.json)
 
 ## Run locally
 

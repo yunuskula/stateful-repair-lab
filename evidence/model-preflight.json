@@ -1,0 +1,30 @@
+{
+  "observed_date": "2026-12-08",
+  "date_timezone": "Europe/Istanbul",
+  "kind": "model-availability-preflight",
+  "plan": "manual-v1",
+  "benchmark_release": "a3d4563879c0d947145ee578597e559061f593b9",
+  "authorization": "registered condition, existing Codex subscription only",
+  "client": "codex-cli 0.174.0-alpha.17",
+  "authentication": "ChatGPT",
+  "probe": {
+    "method": "model/list",
+    "include_hidden": true,
+    "all_pages_read": true,
+    "requested_model": "gpt-5.3-codex",
+    "requested_effort": "high",
+    "requested_model_in_catalog": false,
+    "available_configurations_relevant_to_decision": [
+      {
+        "model": "gpt-6.2-sol",
+        "effort": "high",
+        "hidden": false
+      }
+    ]
+  },
+  "status": "blocked-before-first-attempt",
+  "reason": "registered-model-absent-from-signed-in-codex-catalog",
+  "inference_requests_for_study": 0,
+  "paid_api_requests_for_study": 0,
+  "replacement_model_authorized": false
+}
