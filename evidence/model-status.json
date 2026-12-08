@@ -1,43 +1,51 @@
 {
-  "attempted": 0,
-  "skipped": 0,
-  "pending": 12,
+  "attempted": 12,
   "by_task": {
     "atomic": {
-      "attempted": 0,
-      "scored": 0,
-      "passed": 0,
-      "pass_fraction": null,
+      "attempted": 3,
+      "classes": {
+        "pass": 3
+      },
       "infrastructure": 0,
-      "skipped": 0,
-      "classes": {}
+      "pass_fraction": 1.0,
+      "passed": 3,
+      "scored": 3,
+      "skipped": 0
     },
     "branch": {
-      "attempted": 0,
-      "scored": 0,
-      "passed": 0,
-      "pass_fraction": null,
+      "attempted": 3,
+      "classes": {
+        "pass": 3
+      },
       "infrastructure": 0,
-      "skipped": 0,
-      "classes": {}
+      "pass_fraction": 1.0,
+      "passed": 3,
+      "scored": 3,
+      "skipped": 0
     },
     "reopen": {
-      "attempted": 0,
-      "scored": 0,
-      "passed": 0,
-      "pass_fraction": null,
+      "attempted": 3,
+      "classes": {
+        "pass": 3
+      },
       "infrastructure": 0,
-      "skipped": 0,
-      "classes": {}
+      "pass_fraction": 1.0,
+      "passed": 3,
+      "scored": 3,
+      "skipped": 0
     },
     "replay": {
-      "attempted": 0,
-      "scored": 0,
-      "passed": 0,
-      "pass_fraction": null,
+      "attempted": 3,
+      "classes": {
+        "pass": 3
+      },
       "infrastructure": 0,
-      "skipped": 0,
-      "classes": {}
+      "pass_fraction": 1.0,
+      "passed": 3,
+      "scored": 3,
+      "skipped": 0
     }
-  }
+  },
+  "pending": 0,
+  "skipped": 0
 }

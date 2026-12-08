@@ -1,0 +1,28 @@
+{
+  "kind": "grading-transport-observations",
+  "slot": 1,
+  "same_saved_patch": true,
+  "new_model_sessions": 0,
+  "events": [
+    {
+      "phase": "initial-grading",
+      "outcome": "infrastructure",
+      "detail": "The virtual serial console dropped characters from the guest startup command before grading began."
+    },
+    {
+      "phase": "original-transport-retry",
+      "outcome": "infrastructure",
+      "detail": "The guest failed to receive the extraction command intact."
+    },
+    {
+      "phase": "short-command-transport-probes",
+      "outcome": "infrastructure",
+      "detail": "The guest extracted the startup script. ANSI color sequences in the confirmation output prevented the host from recognizing the filename."
+    },
+    {
+      "phase": "verified-replay",
+      "outcome": "graded",
+      "detail": "The host stripped ANSI control sequences, confirmed script extraction and received the isolated grade. The task, source revision and patch digest matched."
+    }
+  ]
+}

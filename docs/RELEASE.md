@@ -10,7 +10,7 @@ The local tag `v1.0.0` identifies the delivery tree. The tag `subject-v1.0.0` pi
 | Returned source can be collected, reviewed and scored through the same isolated protocol | [Actual author alternative returned through the manual patch path](../evidence/returned-alternative.json) |
 | Prefix comparison catches a bug even when the reported error and revision match | [Minimized actual trace](../evidence/reduced-atomic.json) |
 | Fast checks, evidence recomputation, history scan, workflow lint and Git integrity | [Clean-clone outcomes](../evidence/clean-clone-checks.json) |
-| Blind input packaging, pending study, limits and operator instructions | [Study protocol](EXPERIMENT.md) and [attempt counts](../evidence/model-status.json) |
+| Blind model sessions, outcomes, limits and operator instructions | [Study protocol](EXPERIMENT.md) and [model results](../evidence/MODEL_RESULTS.md) |
 
 Inspect the commit, scope and remote configuration locally.
 
@@ -28,7 +28,7 @@ The clean-clone checks used a new independent Git object database. The Windows r
 
 The scanner checks the tracked index and worktree, every reachable commit and blob, and recognized nested archives. The recursive compressed-evidence test uses synthetic data. Pattern matching cannot establish the absence of every possible secret. The audit retains the project's reserved author-role identity and the exact upstream license containing its public copyright contact. No personal machine path or owner account identifier belongs in a released fixture or result. [Read-only audit implementation](../verifier/audit.py)
 
-The corpus is finite and all public release assets become exposed to future solvers. Only a separately frozen unseen set supports a new blind claim after publication. Reference controls reach the ceiling by construction. The manual study has no observed model pass rate. The evaluation does not cover concurrent writers or power-loss recovery.
+The corpus is finite and all public release assets become exposed to future solvers. Only a separately frozen unseen set supports a new blind claim after publication. Reference controls reach the ceiling by construction. The live study estimates observed fractions for a single configuration and small task samples. The evaluation does not cover concurrent writers or power-loss recovery. [Model results and limitations](../evidence/MODEL_RESULTS.md)
 
 ## Publication handoff
 

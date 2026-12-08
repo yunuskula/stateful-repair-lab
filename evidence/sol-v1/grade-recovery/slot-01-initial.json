@@ -1,0 +1,76 @@
+{
+  "changed_files": [
+    "src/history.rs"
+  ],
+  "client_error_class": null,
+  "event_checks": {
+    "completed_item_types": [
+      "agentMessage",
+      "commandExecution",
+      "fileChange",
+      "reasoning",
+      "userMessage"
+    ],
+    "fresh_root_matches": true,
+    "single_registered_prompt": true
+  },
+  "failure_class": "infrastructure",
+  "first_failure": {
+    "detail": "isolated grade transport"
+  },
+  "harness": "0.174.0-alpha.17",
+  "input_tokens": 156040,
+  "isolation": {
+    "approval_policy": "never",
+    "checks": [
+      "WORKSPACE_OK",
+      "NETWORK_DENIED",
+      "STARTER_SMOKE_FAILED_AS_EXPECTED",
+      "true",
+      "REFERENCE_DENIED",
+      "CORPUS_DENIED",
+      "VERIFIER_DENIED",
+      "HISTORY_DENIED",
+      "PRIOR_DENIED"
+    ],
+    "ephemeral_root": true,
+    "mcp_tools": 0,
+    "profile": "windows-mxc"
+  },
+  "issue_sha256": "480e3b3691de437581555d414c7f4a30c2b73ce5854b2114e2e58930cc624688",
+  "model_id": "gpt-6.2-sol",
+  "observed_model": "gpt-6.2-sol",
+  "output_tokens": 1246,
+  "plan": "sol-v1",
+  "private_event_stream": "runs/sol-v1/slot-01/events.jsonl",
+  "prompt_sha256": "b3ac58784f246060c5ad7529451ec2616ff65c5758c5ba0389044f68e2d30af5",
+  "raw_events_sha256": "fad5eaeb37690cf51b86c09facf87018e03123b4ce636a7ed757a9c2204d5bc4",
+  "reasoning": "high",
+  "run_set": "histories-v1",
+  "score": null,
+  "session_elapsed_s": 64.813,
+  "session_limit_s": 1200,
+  "session_sha256": "dfa2916a047928392e9ae94decb1300576bec068e41b9f7dac07f7f35b13277e",
+  "session_status": "completed",
+  "slot": 1,
+  "source": "f436dfd63f9f190aec69b3784c50d27334c22ed4",
+  "started_utc": "2026-12-08T13:25:31+00:00",
+  "task": "atomic",
+  "task_version": "1.0.0",
+  "tools": [
+    "read",
+    "edit",
+    "shell",
+    "local-git",
+    "offline-rust",
+    "public-smoke"
+  ],
+  "usage": {
+    "cacheWriteInputTokens": 0,
+    "cachedInputTokens": 139904,
+    "inputTokens": 156040,
+    "outputTokens": 1246,
+    "reasoningOutputTokens": 78,
+    "totalTokens": 157286
+  }
+}

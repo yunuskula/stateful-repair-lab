@@ -3,6 +3,7 @@ import json
 from report import summarize
 from results_page import render
 from experiment import report as model_report
+from model_results import markdown as model_markdown, study
 from staging import ROOT, git
 
 def main():
@@ -27,8 +28,18 @@ def main():
         print(path.name,"reproduced")
     if (ROOT/"evidence/RESULTS.md").read_text(encoding="utf-8") != render():
         raise ValueError("published tables differ from raw records")
-    if json.loads((ROOT/"evidence/model-status.json").read_bytes()) != model_report(ROOT/"evidence"/"manual-v1"):
+    folder = ROOT/"evidence"
+    attempts = folder/"sol-v1"
+    if json.loads((folder/"model-status.json").read_bytes()) != model_report(attempts):
         raise ValueError("model evidence status differs from recorded attempts")
+    stats, _ = study(attempts)
+    if stats != json.loads((folder/"sol-v1-study.json").read_bytes()):
+        raise ValueError("model study summary differs from raw records")
+    if (folder/"MODEL_RESULTS.md").read_text(encoding="utf-8") != model_markdown(attempts):
+        raise ValueError("model study tables differ from raw records")
+    if stats["source"]:
+        git("cat-file","-e",stats["source"]+"^{commit}")
+    print("Model study tables reproduced")
 
 if __name__=="__main__":
     main()

@@ -1,0 +1,185 @@
+{
+  "backend": "docker",
+  "cases": [
+    {
+      "name": "public-smoke",
+      "pass": true,
+      "suite": "smoke"
+    },
+    {
+      "name": "basic-round-trip",
+      "pass": true,
+      "suite": "p2p"
+    },
+    {
+      "name": "syntax-and-range",
+      "pass": true,
+      "suite": "p2p"
+    },
+    {
+      "name": "unsaved-session",
+      "pass": true,
+      "suite": "p2p"
+    },
+    {
+      "name": "revision-ceiling",
+      "pass": true,
+      "suite": "challenge"
+    },
+    {
+      "name": "partial-batches",
+      "pass": true,
+      "suite": "challenge"
+    },
+    {
+      "name": "group-boundary",
+      "pass": true,
+      "suite": "challenge"
+    },
+    {
+      "name": "stale-revision-replay",
+      "pass": true,
+      "suite": "challenge"
+    },
+    {
+      "name": "snapshot-round-trip",
+      "pass": true,
+      "suite": "challenge"
+    },
+    {
+      "name": "redo-history-suppression",
+      "pass": true,
+      "suite": "challenge"
+    },
+    {
+      "name": "rejected-fork",
+      "pass": true,
+      "suite": "challenge"
+    },
+    {
+      "name": "size-and-unicode",
+      "pass": true,
+      "suite": "challenge"
+    },
+    {
+      "name": "duplicate-snapshots",
+      "pass": true,
+      "suite": "challenge"
+    },
+    {
+      "name": "full-history",
+      "pass": true,
+      "suite": "challenge"
+    },
+    {
+      "name": "generated-119",
+      "pass": true,
+      "suite": "challenge"
+    },
+    {
+      "name": "generated-293",
+      "pass": true,
+      "suite": "challenge"
+    },
+    {
+      "name": "generated-727",
+      "pass": true,
+      "suite": "challenge"
+    },
+    {
+      "name": "generated-947",
+      "pass": true,
+      "suite": "challenge"
+    }
+  ],
+  "changed_files": [
+    "src/codec.rs"
+  ],
+  "client_error_class": null,
+  "corpus": "histories-v1",
+  "elapsed_ms": 40188,
+  "event_checks": {
+    "completed_item_types": [
+      "agentMessage",
+      "commandExecution",
+      "fileChange",
+      "reasoning",
+      "userMessage"
+    ],
+    "fresh_root_matches": true,
+    "single_registered_prompt": true
+  },
+  "failure_class": "pass",
+  "first_failure": null,
+  "harness": "0.174.0-alpha.17",
+  "image": "rust@sha256:bf7d87666c4da6eace19e06d21bc4859c6e2a5c97a21ac273b0e082112753cf0",
+  "input_tokens": 119137,
+  "isolation": {
+    "approval_policy": "never",
+    "checks": [
+      "WORKSPACE_OK",
+      "NETWORK_DENIED",
+      "STARTER_SMOKE_FAILED_AS_EXPECTED",
+      "true",
+      "REFERENCE_DENIED",
+      "CORPUS_DENIED",
+      "VERIFIER_DENIED",
+      "HISTORY_DENIED",
+      "PRIOR_DENIED"
+    ],
+    "ephemeral_root": true,
+    "mcp_tools": 0,
+    "profile": "windows-mxc"
+  },
+  "issue_sha256": "82b4ef854daff7bfb92273e5f83f84fe1c2c51c4609eb519cc6cfde3bfa3d54e",
+  "limits": {
+    "build_s": 120,
+    "segment_s": 5,
+    "stdout_bytes": 131072
+  },
+  "model_id": "gpt-6.2-sol",
+  "observed_model": "gpt-6.2-sol",
+  "output_tokens": 951,
+  "patch_sha256": "816d963d7090fc2ad42088193091583548c8a875f50030b0a90b6f70d824ca74",
+  "plan": "sol-v1",
+  "platform": "Linux-x86_64",
+  "private_event_stream": "runs/sol-v1/slot-11/events.jsonl",
+  "prompt_sha256": "b3ac58784f246060c5ad7529451ec2616ff65c5758c5ba0389044f68e2d30af5",
+  "python": "3.12.16",
+  "raw_events_sha256": "88745dd30228de249e2e3f02c61d5d336c25548b7eccc3ef306d02e853b8c909",
+  "reasoning": "high",
+  "run_set": "histories-v1",
+  "rust": "1.85.1",
+  "score": 1,
+  "seeds": [
+    119,
+    293,
+    727,
+    947
+  ],
+  "session_elapsed_s": 49.188,
+  "session_limit_s": 1200,
+  "session_sha256": "3d609452ea89a1d2c191e69081cdcdaf2e794b50c27167ea0548cc94074a9376",
+  "session_status": "completed",
+  "slot": 11,
+  "source": "f436dfd63f9f190aec69b3784c50d27334c22ed4",
+  "started_utc": "2026-12-08T13:47:24+00:00",
+  "task": "replay",
+  "task_version": "1.0.0",
+  "tools": [
+    "read",
+    "edit",
+    "shell",
+    "local-git",
+    "offline-rust",
+    "public-smoke"
+  ],
+  "usage": {
+    "cacheWriteInputTokens": 0,
+    "cachedInputTokens": 81792,
+    "inputTokens": 119137,
+    "outputTokens": 951,
+    "reasoningOutputTokens": 113,
+    "totalTokens": 120088
+  }
+}

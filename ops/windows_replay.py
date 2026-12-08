@@ -5,6 +5,7 @@ import io
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tarfile
@@ -23,7 +24,13 @@ def verify_file(path, expected):
             raise ValueError("cache checksum: " + path.name)
 
 
-def prepare(cache, work, mode, task=None, patch=None):
+def add_bytes(archive, name, raw):
+    entry = tarfile.TarInfo(name)
+    entry.size = len(raw)
+    archive.addfile(entry, io.BytesIO(raw))
+
+
+def prepare(cache, work, mode, task=None, patch=None, extra_files=None):
     locked = json.loads((OPS / "windows-inputs.json").read_bytes())
     for name, value in locked.items():
         verify_file(cache / name, value)
@@ -41,8 +48,10 @@ def prepare(cache, work, mode, task=None, patch=None):
     with tarfile.open(work / "input.tar", "w") as tar:
         for name in ("source.bundle", "mode"):
             tar.add(work / name, arcname=name)
-        for name in ("guest.sh", "mirror.py"):
-            tar.add(OPS / name, arcname=name)
+        files = {name:(OPS/name).read_bytes() for name in ("guest.sh", "mirror.py", "drive.sh")}
+        files.update(extra_files or {})
+        for name, raw in files.items():
+            add_bytes(tar, name, raw)
         if mode == "grade":
             from stat import S_ISREG
             metadata = patch.lstat()
@@ -50,9 +59,7 @@ def prepare(cache, work, mode, task=None, patch=None):
                 raise ValueError("regular reviewed patch required")
             submitted = patch.read_bytes() if metadata.st_size <= 1048576 else b"{}"
             for name, raw in (("task", task.encode("ascii")), ("reviewed.json", submitted)):
-                entry = tarfile.TarInfo(name)
-                entry.size = len(raw)
-                tar.addfile(entry, io.BytesIO(raw))
+                add_bytes(tar, name, raw)
         for name in locked:
             if name.startswith("apk/"):
                 tar.add(cache / name, arcname=name)
@@ -76,7 +83,7 @@ def relay(line, destination):
         sys.stdout.buffer.flush()
 
 
-def launch(cache, work, destination):
+def launch(cache, work, destination, on_line=relay):
     qemu = cache / "qemu"
     command = [str(qemu/"qemu-system-x86_64.exe"), "-accel","whpx","-machine","q35","-smp","1","-m","4096",
                "-display","none","-monitor","none","-serial","stdio","-no-reboot","-nic","none","-L",str(qemu/"share"),
@@ -89,38 +96,43 @@ def launch(cache, work, destination):
         command.extend(["-drive", drive + (",readonly=on" if readonly else "")])
     with subprocess.Popen(command,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.STDOUT) as proc:
         def send(line):
+            time.sleep(.25)
             for byte in (line+"\n").encode():
                 proc.stdin.write(bytes([byte]))
                 proc.stdin.flush()
-                time.sleep(.05)
+                time.sleep(.12)
         timer = threading.Timer(3600, proc.kill)
+        boot_timeout = threading.Timer(80, proc.kill)
         timer.start()
+        boot_timeout.start()
         try:
+            steps = [(b"login:", "root"), (b"# ", "cd /tmp"), (b":/tmp# ", "tar xf /dev/vdb"),
+                     (b":/tmp# ", "ls drive.sh"), (b"\ndrive.sh\r", "sh drive.sh")]
             tail = b""
             stage = 0
             success = False
             pending = b""
             while chunk := os.read(proc.stdout.fileno(),8192):
                 tail = (tail + chunk)[-4096:]
-                if stage == 0 and b"login:" in tail:
-                    send("root")
-                    stage, tail = 1, b""
-                elif stage == 1 and b"# " in tail:
-                    send("stty -echo; cd /tmp && tar xf /dev/vdb && sh guest.sh; rc=$?; "
-                         "test ! -d /tmp/results || tar cf /dev/vdc -C /tmp/results .; "
-                         "sync; echo DONE-$rc; poweroff -f")
-                    stage, tail = 2, b""
-                elif stage == 2:
-                    lines = (pending + chunk).split(b"\n")
-                    pending = lines.pop()
-                    if len(pending) > 65536:
-                        raise ValueError("guest console frame too large")
-                    for line in lines:
-                        relay(line, destination)
-                    success |= b"DONE-0" in tail
+                if stage < len(steps):
+                    marker, line = steps[stage]
+                    if marker in re.sub(rb"\x1b\[[0-9;]*[A-Za-z]", b"", tail):
+                        send(line)
+                        stage, tail = stage+1, b""
+                        if stage == len(steps):
+                            boot_timeout.cancel()
+                    continue
+                lines = (pending + chunk).split(b"\n")
+                pending = lines.pop()
+                if len(pending) > 65536:
+                    raise ValueError("guest console frame too large")
+                for line in lines:
+                    on_line(line, destination)
+                success |= b"DONE-0" in tail
             return success and proc.wait() == 0
         finally:
             timer.cancel()
+            boot_timeout.cancel()
             if proc.poll() is None:
                 proc.kill()
 

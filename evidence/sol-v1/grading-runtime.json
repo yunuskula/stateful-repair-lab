@@ -1,0 +1,19 @@
+{
+  "checks": {
+    "capabilities_dropped": true,
+    "cpu": true,
+    "network_none": true,
+    "no_host_mount": true,
+    "no_new_privileges": true,
+    "pids": true,
+    "ram": true,
+    "root_readonly": true,
+    "seccomp": true,
+    "swap_disabled": true,
+    "uid": true
+  },
+  "diagnostics": [
+    "compile",
+    "resource"
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "backend": "docker",
+  "cases": [
+    {
+      "name": "public-smoke",
+      "pass": true,
+      "suite": "smoke"
+    },
+    {
+      "name": "basic-round-trip",
+      "pass": true,
+      "suite": "p2p"
+    },
+    {
+      "name": "syntax-and-range",
+      "pass": true,
+      "suite": "p2p"
+    },
+    {
+      "name": "unsaved-session",
+      "pass": true,
+      "suite": "p2p"
+    },
+    {
+      "name": "revision-ceiling",
+      "pass": true,
+      "suite": "challenge"
+    },
+    {
+      "name": "partial-batches",
+      "pass": true,
+      "suite": "challenge"
+    },
+    {
+      "name": "group-boundary",
+      "pass": true,
+      "suite": "challenge"
+    },
+    {
+      "name": "stale-revision-replay",
+      "pass": true,
+      "suite": "challenge"
+    },
+    {
+      "name": "snapshot-round-trip",
+      "pass": true,
+      "suite": "challenge"
+    },
+    {
+      "name": "redo-history-suppression",
+      "pass": true,
+      "suite": "challenge"
+    },
+    {
+      "name": "rejected-fork",
+      "pass": true,
+      "suite": "challenge"
+    },
+    {
+      "name": "size-and-unicode",
+      "pass": true,
+      "suite": "challenge"
+    },
+    {
+      "name": "duplicate-snapshots",
+      "pass": true,
+      "suite": "challenge"
+    },
+    {
+      "name": "full-history",
+      "pass": true,
+      "suite": "challenge"
+    },
+    {
+      "name": "generated-119",
+      "pass": true,
+      "suite": "challenge"
+    },
+    {
+      "name": "generated-293",
+      "pass": true,
+      "suite": "challenge"
+    },
+    {
+      "name": "generated-727",
+      "pass": true,
+      "suite": "challenge"
+    },
+    {
+      "name": "generated-947",
+      "pass": true,
+      "suite": "challenge"
+    }
+  ],
+  "corpus": "histories-v1",
+  "elapsed_ms": 67206,
+  "failure_class": "pass",
+  "first_failure": null,
+  "image": "rust@sha256:bf7d87666c4da6eace19e06d21bc4859c6e2a5c97a21ac273b0e082112753cf0",
+  "limits": {
+    "build_s": 120,
+    "segment_s": 5,
+    "stdout_bytes": 131072
+  },
+  "patch_sha256": "7f1966f767fb3614adff249a317bba66940d5c61a086ccb6d3bce459905c6b8d",
+  "platform": "Linux-x86_64",
+  "python": "3.12.16",
+  "rust": "1.85.1",
+  "score": 1,
+  "seeds": [
+    119,
+    293,
+    727,
+    947
+  ],
+  "source": "f436dfd63f9f190aec69b3784c50d27334c22ed4",
+  "task": "atomic",
+  "task_version": "1.0.0"
+}

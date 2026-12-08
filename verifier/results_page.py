@@ -38,7 +38,8 @@ def render():
         lines.extend(["",f"Repetitions, all case verdicts, partial failures and patch digests are available per grade. {link}",""])
     lines += ["## Interpretation","","A smoke-only evaluation would accept each of the deliberately incomplete repairs listed above. "
               "The head-to-head controls establish discrimination on these finite histories. The positive controls saturate the suite by design. "
-              "They provide no estimate of a model's pass fraction. Real-model evidence is pending. [Proposed protocol](../docs/EXPERIMENT.md)",""]
+              "The subscription study records observed model scores alongside its own protocol and limitations. "
+              "[Model results](MODEL_RESULTS.md) · [Study protocol](../docs/EXPERIMENT.md)",""]
     return "\n".join(lines)
 
 if __name__=="__main__":

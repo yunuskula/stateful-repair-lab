@@ -31,7 +31,7 @@ class Raw(str):
     """A TOML inline table."""
 
 
-def settings(work, tools, read_roots, env):
+def settings(work, read_roots, env):
     paths = {":root": "deny", ":minimal": "read", ":tmpdir": "deny", ":slash_tmp": "deny",
              str(work): "write", str(Path.home()/".codex"): "deny"}
     paths.update({str(p): "read" for p in read_roots})
@@ -79,7 +79,6 @@ class Server:
         self.log = log
         self.log_enabled = False
         self.turn_events = []
-        self.id = None
         threading.Thread(target=self._read, daemon=True).start()
 
     def _read(self):
@@ -269,7 +268,7 @@ def turn(server, thread, prompt, deadline):
             return end["status"], observed_model, usage, error
 
 
-def execute(slot, run, toolchain, cache, source, preflight_only):
+def execute(slot, run, toolchain, cache, source, preflight_only, defer_grade):
     task = PLAN["task_order"][slot-1]
     results = run/"records"
     previous = sorted(results.glob("slot-*.json"))
@@ -305,7 +304,7 @@ def execute(slot, run, toolchain, cache, source, preflight_only):
     began = None
     status, actual, usage, error = "client_error", MODEL, None, None
     with events.open("x",encoding="utf-8") as raw:
-        server = Server(tools["codex"],work,settings(work,tools,read_roots,env),raw)
+        server = Server(tools["codex"],work,settings(work,read_roots,env),raw)
         try:
             thread = open_thread(server,work)
             checks = probe(server,work,tools,env,external)
@@ -345,10 +344,14 @@ def execute(slot, run, toolchain, cache, source, preflight_only):
     except (PolicyError,OSError,UnicodeError):
         scored = {"score":0,"failure_class":"policy","first_failure":{"detail":"returned workspace violated submission policy"}}
     if status in ("completed","deadline") and actual==MODEL and patchfile.is_file():
-        try:
-            scored = windows_grade(task,patchfile,cache,source,candidate)
-        except (RuntimeError,OSError,ValueError,subprocess.SubprocessError):
-            scored = {"score":None,"failure_class":"infrastructure","first_failure":{"detail":"isolated grade transport"}}
+        if defer_grade:
+            scored = {"score":None,"failure_class":"grading_pending",
+                      "patch_sha256":digest(json.dumps(candidate,sort_keys=True).encode())}
+        else:
+            try:
+                scored = windows_grade(task,patchfile,cache,source,candidate)
+            except (RuntimeError,OSError,ValueError,subprocess.SubprocessError):
+                scored = {"score":None,"failure_class":"infrastructure","first_failure":{"detail":"isolated grade transport"}}
     elif status not in ("completed","deadline") or actual != MODEL:
         scored = {"score":None,"failure_class":"infrastructure","first_failure":{"detail":"session did not use the frozen condition"}}
     row = {**scored,**detail}
@@ -364,6 +367,7 @@ def main():
     parser.add_argument("--first", type=int, default=1)
     parser.add_argument("--last", type=int, default=1)
     parser.add_argument("--preflight-only", action="store_true")
+    parser.add_argument("--defer-grade", action="store_true",help="save official submissions for a later isolated batch")
     args = parser.parse_args()
     slots = len(PLAN["task_order"])
     if not 1 <= args.first <= args.last <= slots or (args.preflight_only and args.last!=args.first):
@@ -373,7 +377,7 @@ def main():
     run = args.run_dir.resolve()
     cache = args.cache.resolve()
     for slot in range(args.first,args.last+1):
-        if not execute(slot,run,cache/"toolchain",cache,source,args.preflight_only):
+        if not execute(slot,run,cache/"toolchain",cache,source,args.preflight_only,args.defer_grade):
             return 1
     return 0
 

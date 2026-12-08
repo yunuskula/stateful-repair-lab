@@ -9,7 +9,7 @@ Stateful Repair Lab evaluates whether a coding agent can repair a small Rust edi
 | [An obsolete base works after reopen](tasks/reopen/ISSUE.md) | Checkpoint decode → revision guard → history travel | Equal stack depths reached at different revisions |
 | [Saved redo cannot replay](tasks/replay/ISSUE.md) | Checkpoint order → restore → repeated redo | Correct depth with the next two documents interchanged |
 
-**Evidence.** Calibration distinguishes known-good references, a structurally different implementation, plausible wrong fixes, planted mutations and rejected file edits. The owner authorized the model study. The signed-in Codex catalog omits the registered model, so all study slots are pending and no model success rate is available. [Calibration results](evidence/RESULTS.md) · [Study protocol](docs/EXPERIMENT.md) · [Model preflight](evidence/model-preflight.json)
+**Evidence.** Calibration distinguishes known-good references, a structurally different implementation, plausible wrong fixes, planted mutations and rejected file edits. The approved GPT‑6.2 Sol High study records independent Codex subscription sessions and isolated scores. The report gives per-task fractions, the raw records behind the tables and the limits of the small sample. [Calibration results](evidence/RESULTS.md) · [Model results](evidence/MODEL_RESULTS.md) · [Study protocol](docs/EXPERIMENT.md)
 
 ## Run locally
 
@@ -19,6 +19,13 @@ From a full clone with Python 3.12 and Rust 1.85.1 on PATH, run the fast contrac
 python verifier/test_lab.py
 python verifier/check_evidence.py
 python verifier/audit.py
+```
+
+Recompute the model study summary and tables directly from the recorded attempts.
+
+```sh
+python verifier/model_results.py evidence/sol-v1
+python verifier/model_results.py evidence/sol-v1 --markdown
 ```
 
 The experiment-grade path uses a local Linux/amd64 Docker daemon with cgroup v2. Fetch the pinned image once during setup. The subsequent calibration is offline.

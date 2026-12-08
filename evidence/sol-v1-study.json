@@ -1,0 +1,85 @@
+{
+  "attempted": 12,
+  "by_task": {
+    "atomic": {
+      "attempted": 3,
+      "classes": {
+        "pass": 3
+      },
+      "infrastructure": 0,
+      "pass_fraction": 1.0,
+      "passed": 3,
+      "scored": 3,
+      "skipped": 0
+    },
+    "branch": {
+      "attempted": 3,
+      "classes": {
+        "pass": 3
+      },
+      "infrastructure": 0,
+      "pass_fraction": 1.0,
+      "passed": 3,
+      "scored": 3,
+      "skipped": 0
+    },
+    "reopen": {
+      "attempted": 3,
+      "classes": {
+        "pass": 3
+      },
+      "infrastructure": 0,
+      "pass_fraction": 1.0,
+      "passed": 3,
+      "scored": 3,
+      "skipped": 0
+    },
+    "replay": {
+      "attempted": 3,
+      "classes": {
+        "pass": 3
+      },
+      "infrastructure": 0,
+      "pass_fraction": 1.0,
+      "passed": 3,
+      "scored": 3,
+      "skipped": 0
+    }
+  },
+  "distinct_sessions": 12,
+  "elapsed_s": {
+    "max": 96.172,
+    "median": 53.679500000000004,
+    "min": 43.047,
+    "n": 12
+  },
+  "harness": "0.174.0-alpha.17",
+  "model_id": "gpt-6.2-sol",
+  "passed": 12,
+  "patch_scope": {
+    "atomic": {
+      "src/history.rs": 3
+    },
+    "branch": {
+      "src/history.rs": 3
+    },
+    "reopen": {
+      "src/codec.rs": 3
+    },
+    "replay": {
+      "src/codec.rs": 3
+    }
+  },
+  "pending": 0,
+  "plan": "sol-v1",
+  "reasoning": "high",
+  "recovered_grades": 1,
+  "reported_usage_attempts": 12,
+  "scored": 12,
+  "scores": {
+    "pass": 12
+  },
+  "session_limit_s": 1200,
+  "skipped": 0,
+  "source": "f436dfd63f9f190aec69b3784c50d27334c22ed4"
+}
