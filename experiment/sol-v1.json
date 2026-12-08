@@ -1,0 +1,36 @@
+{
+  "version": "sol-v1",
+  "supersedes": "manual-v1",
+  "configuration": {
+    "model_id": "gpt-6.2-sol",
+    "reasoning": "high",
+    "provider": "OpenAI Codex subscription",
+    "tools": [
+      "read",
+      "edit",
+      "shell",
+      "local-git",
+      "offline-rust",
+      "public-smoke"
+    ],
+    "session_minutes": 20,
+    "parallel_sessions": 1,
+    "provider_api_budget_usd": 0
+  },
+  "task_order": [
+    "atomic",
+    "branch",
+    "reopen",
+    "replay",
+    "replay",
+    "reopen",
+    "branch",
+    "atomic",
+    "branch",
+    "atomic",
+    "replay",
+    "reopen"
+  ],
+  "corpus": "histories-v1",
+  "rounds": 3
+}

@@ -11,7 +11,20 @@ from lab import record
 from grade import grade
 from staging import ROOT, TASKS, PolicyError, baseline, digest, git, load_patch, trusted_checkout
 
-PLAN = json.loads((ROOT/"experiment/plan.json").read_text())
+PLAN = json.loads((ROOT/"experiment/sol-v1.json").read_text())
+
+
+def windows_grade(task, patch, cache, source, candidate):
+    with tempfile.TemporaryDirectory(prefix="folio-record-") as tmp:
+        output=Path(tmp)/"guest"
+        subprocess.run([sys.executable,str(ROOT/"ops/windows_replay.py"),"--mode","grade",
+                        "--task",task,"--patch",str(patch.resolve()),"--cache",str(cache.resolve()),
+                        "--out",str(output)],check=True)
+        row=json.loads((output/"sample.json").read_bytes())
+    expected_digest=digest(json.dumps(candidate,sort_keys=True).encode())
+    if (row["source"],row["task"],row["patch_sha256"],row["backend"]) != (source,task,expected_digest,"docker"):
+        raise ValueError("transported grade identity mismatch")
+    return row
 
 
 def metadata(value):
@@ -92,15 +105,7 @@ def main():
     except PolicyError:
         candidate={}
     if a.windows_cache:
-        with tempfile.TemporaryDirectory(prefix="folio-record-") as tmp:
-            output=Path(tmp)/"guest"
-            subprocess.run([sys.executable,str(ROOT/"ops/windows_replay.py"),"--mode","grade",
-                            "--task",task,"--patch",str(a.patch.resolve()),"--cache",str(a.windows_cache.resolve()),
-                            "--out",str(output)],check=True)
-            row=json.loads((output/"sample.json").read_bytes())
-        expected_digest=digest(json.dumps(candidate,sort_keys=True).encode())
-        if (row["source"],row["task"],row["patch_sha256"],row["backend"]) != (source,task,expected_digest,"docker"):
-            raise ValueError("transported grade identity mismatch")
+        row=windows_grade(task,a.patch,a.windows_cache,source,candidate)
     else:
         row=grade(task,baseline(),candidate,"docker")
     row.update(slot=a.slot,run_set=PLAN["corpus"],plan=PLAN["version"],model_id=a.model_id,
