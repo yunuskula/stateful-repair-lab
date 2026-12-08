@@ -30,6 +30,6 @@ The scanner checks the tracked index and worktree, every reachable commit and bl
 
 The corpus is finite and all public release assets become exposed to future solvers. Only a separately frozen unseen set supports a new blind claim after publication. Reference controls reach the ceiling by construction. The live study estimates observed fractions for a single configuration and small task samples. The evaluation does not cover concurrent writers or power-loss recovery. [Model results and limitations](../evidence/MODEL_RESULTS.md)
 
-## Publication handoff
+## Publication verification
 
-The proposed GitHub remote is `<owner>/stateful-repair-lab`. The local delivery has no configured remote. Publication requires separate owner approval. After publication, check public visibility, default branch `main`, its exact SHA and the `verify` workflow's `contracts` and `isolated-calibration` conclusions at that SHA. Report failed, skipped and cancelled jobs explicitly. At local handoff those remote jobs are unexecuted. [Workflow definition](../.github/workflows/verify.yml)
+The public repository uses `main`. Verify public visibility, the exact commit at the branch tip, and both the `contracts` and `isolated-calibration` conclusions for that commit. The model study is pre-recorded. The workflow recomputes its reported measurements and runs the author controls without opening model sessions. [Workflow definition](../.github/workflows/verify.yml)

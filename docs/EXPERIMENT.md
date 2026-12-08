@@ -32,6 +32,14 @@ The operator keeps full event streams and returned patches under the ignored run
 
 The batch guest amortizes image provisioning across submitted patches. Each invocation of the frozen grader still stages from the pinned starter and creates fresh build and run containers. The Windows bootstrap waits for short, acknowledged serial commands before launching the guest script. The host checkpoints each grade and compares the checkpoint to the returned result disk. [Observed results](../evidence/MODEL_RESULTS.md) · [Batch runtime probe](../evidence/sol-v1/grading-runtime.json)
 
+## Scoring comparability and raw evidence
+
+Every scored submission, including the replay of the first saved patch, used verifier source `f436dfd63f9f190aec69b3784c50d27334c22ed4`, the same Rust image digest and the same task case schedule. The study's task manifests, starter sources, corpus, oracle, checkpoint inspector, grading rules and container runtime match the isolated release calibration. Between that calibration and the study, the grader entry point lost unused imports and the staging guard gained a check for uncommitted changes under `ops/`. Neither change alters application observations, accepted patches or scores.
+
+During the study, recovery changed the Windows guest bootstrap from a long serial command to short acknowledged commands. The batch runner subsequently shared image provisioning across the remaining patches. Each patch still entered the frozen verifier through a separate grade invocation with fresh build and run containers. The first transport failure remains a grading observation. Its successful replay used the identical saved patch, and no model session was repeated. Transport timestamps and provisioning time are outside the model session measurements. [Original failure and recovered grade](../evidence/sol-v1/grade-recovery/) · [Frozen calibration source and model records](../evidence/sol-v1-study.json)
+
+Publication review compared the local event stream, frozen prompt, startup and isolation receipts, patch digests and returned grades for every attempt. Complete event streams contain host-local paths and stay in the operator's ignored run directory. The repository contains sanitized records with hashed session identifiers and event-stream digests. [Sanitized attempt records](../evidence/sol-v1/)
+
 ## Blind workspace
 
 1. The operator uses a trusted full checkout to export a starter. Transfer **only** the contents of the newly created folder into a fresh OS workspace. Give the solver a clean chat and a fresh Git history, if Git is desired. The solver must have no path to the author checkout, conversation history, unrelated repositories, network search, connector tools or previous answers. A subdirectory of the author repository visible from the same shell is insufficient.
